@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naltikan Portfolio | Strategic Sales & Operations</title>
+<meta name="description" content="Naltikan Phanlukfak — Sales & Operations professional building audit-ready systems with Google Apps Script, Supabase, Vercel and Power BI">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B0F19;
+  --violet:#8B5CF6; --cyan:#22D3EE; --pink:#EC4899;
+  --text:#E7EAF3; --dim:#9AA3B8;
+  --glass:rgba(255,255,255,.055);
+  --glass-strong:rgba(255,255,255,.09);
+  --stroke:rgba(255,255,255,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Kanit',sans-serif;font-weight:300;background:var(--bg);color:var(--text);overflow-x:hidden}
+h1,h2,h3{font-weight:600}
+
+/* loader */
+#loader{position:fixed;inset:0;background:var(--bg);z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity .5s}
+#loader.hide{opacity:0;pointer-events:none}
+.spin{width:52px;height:52px;border-radius:50%;border:3px solid rgba(255,255,255,.1);border-top-color:var(--cyan);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#loader p{color:var(--dim);font-size:.85rem;letter-spacing:2px}
+#loadErr{display:none;text-align:center;color:var(--dim);font-size:.9rem;line-height:2}
+
+.blob{position:fixed;border-radius:50%;filter:blur(110px);opacity:.35;z-index:0;pointer-events:none;animation:float 18s ease-in-out infinite alternate}
+.b1{width:520px;height:520px;background:var(--violet);top:-140px;left:-120px}
+.b2{width:460px;height:460px;background:var(--cyan);top:35%;right:-160px;animation-delay:-6s}
+.b3{width:420px;height:420px;background:var(--pink);bottom:-140px;left:30%;opacity:.22;animation-delay:-12s}
+@keyframes float{from{transform:translateY(0) scale(1)}to{transform:translateY(70px) scale(1.12)}}
+main{position:relative;z-index:1}
+
+nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);width:min(1140px,94%);z-index:100;
+  display:flex;justify-content:space-between;align-items:center;padding:12px 26px;border-radius:20px;
+  background:rgba(15,20,34,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--stroke);
+  box-shadow:0 8px 32px rgba(0,0,0,.35)}
+.brand{font-weight:700;letter-spacing:3px;font-size:1.05rem;background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav-r{display:flex;align-items:center;gap:22px}
+.nav-r a{color:var(--dim);text-decoration:none;font-size:.8rem;letter-spacing:2px;text-transform:uppercase;transition:.3s;font-weight:400}
+.nav-r a:hover{color:#fff;text-shadow:0 0 14px var(--cyan)}
+.lang,.lockbtn{border:1px solid var(--stroke);background:var(--glass);color:var(--cyan);padding:6px 14px;border-radius:12px;cursor:pointer;font-family:'Kanit';letter-spacing:1px;transition:.3s;font-size:.85rem}
+.lang:hover{background:var(--cyan);color:#062028;box-shadow:0 0 20px rgba(34,211,238,.5)}
+.lockbtn{color:var(--dim)}
+body.admin .lockbtn{color:#4ADE80;border-color:rgba(74,222,128,.5);box-shadow:0 0 14px rgba(74,222,128,.25)}
+
+#hero{min-height:100vh;display:flex;align-items:center;padding:130px 6% 60px;gap:50px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
+.hero-l{flex:1 1 460px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--cyan);letter-spacing:3px;font-size:.72rem;text-transform:uppercase;font-weight:400;
+  border:1px solid rgba(34,211,238,.35);padding:7px 16px;border-radius:999px;background:rgba(34,211,238,.07);margin-bottom:26px}
+.eyebrow::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.3}}
+h1{font-size:clamp(2.3rem,5vw,4rem);line-height:1.15;min-height:2.3em}
+h1 .grad{background:linear-gradient(90deg,#fff 10%,var(--cyan) 55%,var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.caret{display:inline-block;width:3px;height:.9em;background:var(--cyan);margin-left:6px;vertical-align:-.1em;animation:blink 1s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+.hero-desc{color:var(--dim);max-width:560px;margin:26px 0 34px;line-height:1.9;font-size:.93rem}
+.cta{display:flex;gap:16px;flex-wrap:wrap}
+.btn{padding:12px 30px;border-radius:14px;font-family:'Kanit';font-weight:400;font-size:.9rem;letter-spacing:1px;cursor:pointer;text-decoration:none;transition:.3s;border:1px solid transparent;display:inline-block}
+.btn-p{background:linear-gradient(90deg,var(--violet),var(--cyan));color:#fff;box-shadow:0 8px 28px rgba(139,92,246,.4)}
+.btn-p:hover{transform:translateY(-3px);box-shadow:0 14px 38px rgba(34,211,238,.45)}
+.btn-g{border-color:var(--stroke);color:var(--text);background:var(--glass);backdrop-filter:blur(10px)}
+.btn-g:hover{border-color:var(--cyan);color:var(--cyan)}
+.stats{display:flex;gap:38px;margin-top:52px;flex-wrap:wrap}
+.stat .num{font-size:2.4rem;font-weight:700;background:linear-gradient(180deg,#fff,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat .lbl{color:var(--dim);font-size:.7rem;letter-spacing:2px;text-transform:uppercase;margin-top:4px;font-weight:400}
+
+.hero-r{flex:0 1 380px;display:flex;justify-content:center}
+.avatar-wrap{position:relative;width:300px;height:300px}
+.ring{position:absolute;inset:0;border-radius:50%;border:1.5px dashed rgba(34,211,238,.5);animation:spin 22s linear infinite}
+.ring2{inset:-24px;border-color:rgba(139,92,246,.35);animation-duration:34s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.avatar{position:absolute;inset:22px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,rgba(139,92,246,.35),rgba(34,211,238,.25));
+  backdrop-filter:blur(8px);border:1px solid var(--stroke);display:flex;align-items:center;justify-content:center;
+  font-size:3.2rem;font-weight:700;color:rgba(255,255,255,.9);box-shadow:0 0 70px rgba(139,92,246,.35)}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.chip{position:absolute;padding:8px 15px;border-radius:14px;background:rgba(15,20,34,.7);backdrop-filter:blur(14px);border:1px solid var(--stroke);
+  font-size:.72rem;font-weight:400;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:bob 4s ease-in-out infinite}
+.c1{top:6px;right:-42px;color:var(--cyan)}
+.c2{bottom:26px;left:-58px;color:var(--violet);animation-delay:-2s}
+@keyframes bob{50%{transform:translateY(-10px)}}
+
+section{padding:90px 6%;max-width:1240px;margin:0 auto}
+.sec-head{margin-bottom:48px;display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:16px}
+.sec-tag{color:var(--cyan);letter-spacing:3px;font-size:.7rem;text-transform:uppercase;font-weight:400}
+h2{font-size:clamp(1.7rem,3.4vw,2.4rem);margin-top:8px}
+h2 .grad{background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+.marquee{overflow:hidden;border-block:1px solid var(--stroke);padding:20px 0;background:var(--glass);backdrop-filter:blur(8px)}
+.track{display:flex;gap:14px;width:max-content;animation:scrollx 32s linear infinite}
+.marquee:hover .track{animation-play-state:paused}
+@keyframes scrollx{to{transform:translateX(-50%)}}
+.skill{white-space:nowrap;padding:9px 20px;border-radius:999px;border:1px solid var(--stroke);background:rgba(255,255,255,.04);
+  font-size:.8rem;font-weight:400;color:var(--dim);transition:.3s}
+.skill:hover{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 16px rgba(34,211,238,.35)}
+
+.timeline{position:relative;padding-left:34px}
+.timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--cyan),var(--violet),transparent)}
+.titem{position:relative;margin-bottom:34px}
+.titem::before{content:'';position:absolute;left:-32px;top:26px;width:14px;height:14px;border-radius:50%;
+  background:var(--bg);border:3px solid var(--cyan);box-shadow:0 0 14px var(--cyan)}
+.tcard{background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--stroke);border-radius:22px;padding:28px 30px;transition:.35s;position:relative}
+.tcard:hover{background:var(--glass-strong);border-color:rgba(34,211,238,.4);transform:translateX(6px)}
+.trow{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;cursor:pointer}
+.tcard h3{font-size:1.12rem}
+.role{color:var(--cyan);font-size:.78rem;letter-spacing:1.5px;text-transform:uppercase;margin-top:4px;font-weight:400}
+.year{font-size:.75rem;font-weight:400;color:var(--violet);border:1px solid rgba(139,92,246,.4);padding:5px 14px;border-radius:999px;background:rgba(139,92,246,.08);white-space:nowrap}
+.tdesc{max-height:0;overflow:hidden;transition:max-height .5s ease;color:var(--dim);font-size:.88rem;line-height:1.9}
+.titem.open .tdesc{max-height:900px;margin-top:18px}
+.toggle-hint{color:var(--dim);font-size:.72rem;margin-top:12px;letter-spacing:1px}
+.titem.open .toggle-hint{color:var(--cyan)}
+.tdesc b{color:var(--text);font-weight:500}
+
+.tabs{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:36px}
+.tab{padding:9px 24px;border-radius:999px;border:1px solid var(--stroke);background:var(--glass);color:var(--dim);cursor:pointer;font-size:.85rem;font-family:'Kanit';font-weight:400;transition:.3s}
+.tab.active,.tab:hover{color:#fff;border-color:transparent;background:linear-gradient(90deg,var(--violet),var(--cyan));box-shadow:0 6px 22px rgba(139,92,246,.4)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:26px}
+.pcard{background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--stroke);border-radius:24px;overflow:hidden;
+  transition:transform .18s ease,border-color .3s,box-shadow .3s;transform-style:preserve-3d;display:flex;flex-direction:column;position:relative}
+.pcard:hover{border-color:rgba(34,211,238,.45);box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 30px rgba(139,92,246,.15)}
+.pimg{height:200px;overflow:hidden;cursor:zoom-in;position:relative}
+.pimg img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .6s ease}
+.pcard:hover .pimg img{transform:scale(1.08)}
+.imgcount{position:absolute;bottom:10px;right:12px;background:rgba(5,8,15,.75);backdrop-filter:blur(8px);padding:4px 12px;border-radius:999px;font-size:.7rem;color:var(--cyan);border:1px solid rgba(34,211,238,.3)}
+.pbody{padding:22px 24px 24px;display:flex;flex-direction:column;flex:1}
+.ptype{font-size:.66rem;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);margin-bottom:8px;font-weight:400}
+.pcard h3{font-size:1rem;line-height:1.5;margin-bottom:12px;font-weight:500}
+.pteaser{color:var(--dim);font-size:.83rem;line-height:1.7;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:1}
+.pfoot{display:flex;gap:12px;margin-top:18px}
+.mini{flex:1;text-align:center;padding:10px;border-radius:12px;font-size:.8rem;font-weight:400;cursor:pointer;transition:.3s;text-decoration:none}
+.mini.detail{background:rgba(139,92,246,.15);color:#C4B5FD;border:1px solid rgba(139,92,246,.4)}
+.mini.detail:hover{background:var(--violet);color:#fff}
+.mini.live{background:rgba(34,211,238,.1);color:var(--cyan);border:1px solid rgba(34,211,238,.35)}
+.mini.live:hover{background:var(--cyan);color:#062028}
+
+.contact-card{background:var(--glass);backdrop-filter:blur(18px);border:1px solid var(--stroke);border-radius:28px;padding:56px 6%;display:flex;gap:44px;flex-wrap:wrap;align-items:center;justify-content:space-between;position:relative}
+.contact-card h2{font-size:clamp(1.8rem,3.6vw,2.5rem);line-height:1.35}
+.clinks{display:flex;flex-direction:column;gap:16px;min-width:290px}
+.clink{display:flex;align-items:center;gap:16px;padding:14px 22px;border-radius:16px;border:1px solid var(--stroke);background:rgba(255,255,255,.03);
+  color:var(--text);text-decoration:none;transition:.3s;font-size:.9rem}
+.clink:hover{border-color:var(--cyan);transform:translateX(6px);box-shadow:0 0 20px rgba(34,211,238,.2)}
+.clink .ico{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(139,92,246,.3),rgba(34,211,238,.25));font-size:1rem}
+.clink small{display:block;color:var(--dim);font-size:.65rem;letter-spacing:2px;text-transform:uppercase}
+footer{text-align:center;color:var(--dim);font-size:.7rem;letter-spacing:2px;padding:34px 0;border-top:1px solid var(--stroke)}
+
+.overlay{position:fixed;inset:0;background:rgba(5,8,15,.82);backdrop-filter:blur(10px);z-index:200;display:none;align-items:center;justify-content:center;padding:4%}
+.overlay.show{display:flex;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.modal{background:rgba(18,24,40,.95);border:1px solid var(--stroke);border-radius:26px;max-width:820px;width:100%;max-height:88vh;overflow-y:auto;padding:38px 40px;position:relative;animation:up .35s}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.modal h3{font-size:1.25rem;margin-bottom:4px}
+.modal-body{color:var(--dim);font-size:.88rem;line-height:1.95}
+.modal-body h4{color:var(--text);font-size:.98rem;font-weight:500;margin:20px 0 8px}
+.modal-body li{margin:6px 0 6px 18px}
+.close{position:absolute;top:16px;right:20px;background:none;border:none;color:var(--dim);font-size:1.6rem;cursor:pointer;transition:.3s;z-index:5}
+.close:hover{color:var(--cyan);transform:rotate(90deg)}
+#lightbox img{max-width:94vw;max-height:90vh;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.gallery-main{width:100%;border-radius:14px;margin-bottom:12px;cursor:zoom-in}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.thumbs img{width:76px;height:56px;object-fit:cover;border-radius:10px;cursor:pointer;border:2px solid transparent;opacity:.6;transition:.3s}
+.thumbs img.on,.thumbs img:hover{opacity:1;border-color:var(--cyan)}
+
+.admin-only{display:none!important}
+body.admin .admin-only{display:inline-flex!important}
+body.admin .admin-only.block{display:block!important}
+.editbtn{position:absolute;top:12px;right:12px;z-index:5;background:rgba(5,8,15,.75);border:1px solid rgba(74,222,128,.5);color:#4ADE80;
+  border-radius:10px;padding:6px 12px;font-size:.75rem;cursor:pointer;font-family:'Kanit';backdrop-filter:blur(8px);transition:.3s}
+.editbtn:hover{background:#4ADE80;color:#062015}
+.addbtn{border:1px dashed rgba(74,222,128,.6);color:#4ADE80;background:rgba(74,222,128,.06);padding:9px 22px;border-radius:999px;cursor:pointer;font-family:'Kanit';font-size:.85rem;transition:.3s;align-items:center;gap:6px}
+.addbtn:hover{background:rgba(74,222,128,.18)}
+.form-field{margin-bottom:16px}
+.form-field label{display:block;font-size:.75rem;letter-spacing:1px;color:var(--cyan);margin-bottom:6px;text-transform:uppercase}
+.form-field input,.form-field textarea{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--stroke);border-radius:12px;
+  color:var(--text);padding:11px 14px;font-family:'Kanit';font-weight:300;font-size:.88rem;outline:none;transition:.3s}
+.form-field input:focus,.form-field textarea:focus{border-color:var(--cyan);box-shadow:0 0 14px rgba(34,211,238,.2)}
+.form-field textarea{min-height:110px;resize:vertical;line-height:1.7}
+.form-actions{display:flex;gap:12px;margin-top:22px}
+.saving{opacity:.5;pointer-events:none}
+.admin-list{display:flex;flex-direction:column;gap:10px}
+.admin-list .item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border:1px solid var(--stroke);border-radius:12px;background:rgba(255,255,255,.03);font-size:.85rem}
+.pinrow{display:flex;gap:10px}
+.pinrow input{flex:1}
+
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+
+@media(max-width:640px){
+  nav{padding:10px 16px}.nav-r a{display:none}
+  #hero{padding-top:110px}
+  .c1{right:-8px}.c2{left:-12px}
+  .modal{padding:26px 20px}
+}
+</style>
+</head>
+<body>
+<div id="loader">
+  <div class="spin"></div>
+  <p>LOADING PORTFOLIO...</p>
+  <div id="loadErr">โหลดข้อมูลไม่สำเร็จ 😢<br>
+    <button class="btn btn-p" style="margin-top:14px" onclick="location.reload()">ลองใหม่</button>
+  </div>
+</div>
+
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+<nav>
+  <span class="brand">NALTIKAN.P</span>
+  <div class="nav-r">
+    <a href="#exp">Experience</a>
+    <a href="#work">Portfolio</a>
+    <a href="#contact">Contact</a>
+    <button class="lang" id="langBtn" onclick="toggleLang()">EN</button>
+    <button class="lockbtn" id="lockBtn" onclick="adminEntry()" title="Admin">🔒</button>
+  </div>
+</nav>
+
+<main>
+<section id="hero">
+  <div class="hero-l">
+    <span class="eyebrow" id="heroTag">Audit-Ready System Design</span>
+    <h1><span class="grad" id="typing"></span><span class="caret"></span></h1>
+    <p class="hero-desc" id="heroDesc"></p>
+    <div class="cta">
+      <a class="btn btn-p" href="#exp" id="btnJourney"></a>
+      <a class="btn btn-g" href="#work" id="btnWork"></a>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="hero-r">
+    <div class="avatar-wrap">
+      <div class="ring"></div><div class="ring ring2"></div>
+      <div class="avatar" id="avatar">N.P</div>
+      <div class="chip c1">⚡ Full-Stack Builder</div>
+      <div class="chip c2">🔍 Audit-First Mindset</div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee reveal"><div class="track" id="skillTrack"></div></div>
+
+<section id="exp">
+  <div class="sec-head reveal">
+    <div>
+      <div class="sec-tag">Career Path</div>
+      <h2 id="expTitle"></h2>
+    </div>
+    <button class="addbtn admin-only" onclick="openExpForm(null)">＋ เพิ่มประสบการณ์</button>
+  </div>
+  <div class="timeline" id="timeline"></div>
+</section>
+
+<section id="work">
+  <div class="sec-head reveal">
+    <div>
+      <div class="sec-tag">Selected Works</div>
+      <h2 id="workTitle"></h2>
+    </div>
+    <button class="addbtn admin-only" onclick="openProjForm(null)">＋ เพิ่มผลงาน</button>
+  </div>
+  <div class="tabs reveal" id="tabs"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="contact">
+  <div class="contact-card reveal">
+    <button class="editbtn admin-only" onclick="openContentEditor()">✏️ แก้ไขเนื้อหา</button>
+    <h2 id="contactHead"></h2>
+    <div class="clinks" id="clinks"></div>
+  </div>
+</section>
+
+<footer>© 2026 NALTIKAN PHANLUKFAK | PROFESSIONAL PORTFOLIO</footer>
+</main>
+
+<div class="overlay" id="modalOv" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalBox">
+    <button class="close" onclick="closeModal()">×</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+<div class="overlay" id="lightbox" onclick="this.classList.remove('show')"><img id="lbImg" src="" alt=""></div>
+
+<script>
+/* ==========================================================
+   ★ ตั้งค่าตรงนี้ที่เดียว: URL ของ Apps Script Web App (/exec)
+   ========================================================== */
+const API_URL='https://script.google.com/macros/s/AKfycbweKZz9uBcB_txYFZv7vDkFM2oYh3jB2UfAo3kWPeyUiUM86WcuYp36LFp_r7PEQW9y/exec';
+
+let RAW={content:[],experience:[],projects:[]};
+let CONTENT={},EXPERIENCE=[],PROJECTS=[];
+let LANG='th',FILTER='__ALL__',PIN=null;
+
+const $=q=>document.querySelector(q);
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const C=(k,fb)=>{const c=CONTENT[k];return c?(c[LANG]||c.th||fb||''):(fb||'')};
+
+const UI={
+ btnJourney:{th:'ดูประวัติการทำงาน',en:'View My Journey'},btnWork:{th:'ดูผลงาน',en:'Explore Works'},
+ expTitle:{th:'ประสบการณ์<span class="grad">การทำงาน</span>',en:'Professional <span class="grad">Experience</span>'},
+ workTitle:{th:'ผลงาน<span class="grad">ที่ผ่านมา</span>',en:'Selected <span class="grad">Works</span>'},
+ contactHead:{th:'พร้อมสร้างสิ่งที่<br><span class="grad">มีความหมาย</span> ไปด้วยกันไหม?',en:'Ready to build<br><span class="grad">something meaningful</span>?'},
+ hint:{th:'▾ คลิกเพื่อดูรายละเอียด',en:'▾ Click to expand'},
+ detail:{th:'ดูรายละเอียด',en:'Details'},live:{th:'เปิดเว็บจริง ↗',en:'Live Demo ↗'},all:{th:'ทั้งหมด',en:'All'}
+};
+const DEFAULT_SKILLS='Google Apps Script,Supabase,Vercel,GitHub,Power BI,Looker Studio,Excel / Pivot,Internal Audit,COSO Framework,ISO 9001,BCP / DRP,Incident Management,Risk Reduction,Workflow Design,Process Improvement,LINE Messaging API';
+const DEFAULT_STATS='3+|Years of Exp.,24h|SLA Recovery,100%|Audit Accuracy';
+
+/* ============ API ============ */
+async function apiGet(){
+  const res=await fetch(API_URL+'?api=data');
+  const j=await res.json();
+  if(!j.ok)throw new Error(j.error||'load error');
+  return j.data;
+}
+async function apiPost(action,payload){
+  const res=await fetch(API_URL,{method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify(Object.assign({action:action},payload||{}))});
+  const j=await res.json();
+  if(!j.ok)throw new Error(j.error||'error');
+  return j.data;
+}
+function applyData(data){
+  RAW=data;CONTENT={};
+  (RAW.content||[]).forEach(r=>{if(r.Key)CONTENT[String(r.Key).trim()]={th:r.TH||'',en:r.EN||'',_row:r._row}});
+  EXPERIENCE=RAW.experience||[];
+  PROJECTS=(RAW.projects||[]).map(p=>Object.assign({},p,{imgs:String(p.ImageURLs||'').split(/[\s,]+/).filter(Boolean)}));
+}
+async function boot(){
+  // แสดงจาก cache ก่อนเพื่อความไว แล้วค่อยอัปเดตของจริง
+  try{const cached=localStorage.getItem('portfolioData');
+    if(cached){applyData(JSON.parse(cached));renderAll();$('#loader').classList.add('hide')}}catch(e){}
+  try{
+    const data=await apiGet();
+    localStorage.setItem('portfolioData',JSON.stringify(data));
+    applyData(data);renderAll();
+    $('#loader').classList.add('hide');
+  }catch(e){
+    if(!localStorage.getItem('portfolioData')){
+      document.querySelector('#loader .spin').style.display='none';
+      document.querySelector('#loader p').style.display='none';
+      $('#loadErr').style.display='block';
+    }
+  }
+}
+
+/* ============ helpers ============ */
+function fmt(t){
+  let h=String(t||'').replace(/([\u{1F4E2}\u{1F4CA}\u{1F4DD}\u{1F91D}\u{1F5C2}\u{1F6E1}\u{1F6F5}\u{1F50D}\u{2696}\u{1F69B}\u{1F4D1}\u{1F4B0}\u{1F4C4}\u{1F4C2}\u{1F504}\u{23F3}\u{1F5BC}\u{1F5A5}\u{1F916}\u{1F3AF}\u{1F4DE}\u{1F4C9}\u{1F4C8}\u{1F4E6}\u{1F465}]️?\s*\d?\.?)/gu,'\n<h4>$1')
+    .replace(/(<h4>[^\n]*?)(\s*[•▪])/g,'$1</h4>$2')
+    .replace(/\s*[•▪]\s*/g,'\n<li>')
+    .replace(/\s-\s(?=[A-Za-zก-๙])/g,'\n<li>');
+  h=h.split('\n').map(x=>{
+    if(x.startsWith('<h4>')&&!x.includes('</h4>'))return x+'</h4>';
+    if(x.startsWith('<li>'))return x+'</li>';
+    return x?'<p>'+x+'</p>':'';
+  }).join('');
+  return h;
+}
+function parseStat(s){const m=String(s).match(/^(\d+)(.*)$/);return m?{n:+m[1],suf:m[2]}:{n:0,suf:s}}
+
+/* ============ RENDER ============ */
+function renderHero(){
+  $('#heroTag').textContent=C('heroTag','Audit-Ready System Design');
+  $('#heroDesc').textContent=C('heroDesc','');
+  $('#btnJourney').textContent=C('heroBtn',UI.btnJourney[LANG]);
+  $('#btnWork').textContent=UI.btnWork[LANG];
+  const stats=C('stats',DEFAULT_STATS).split(',').map(x=>x.split('|'));
+  $('#stats').innerHTML=stats.map(s=>{const p=parseStat(s[0]);
+    return `<div class="stat"><div class="num"><span data-count="${p.n}">0</span>${esc(p.suf)}</div><div class="lbl">${esc(s[1]||'')}</div></div>`;}).join('');
+  const img=C('profileImage','');
+  if(img){$('#avatar').innerHTML=`<img src="${esc(img)}" onerror="this.parentElement.textContent='N.P'">`;}
+  startTyping(C('heroTitle','Turning Data Into Strategy'));
+  countersDone=false;runCounters();
+}
+function renderSkills(){
+  const sk=C('skills',DEFAULT_SKILLS).split(',').map(s=>s.trim()).filter(Boolean);
+  $('#skillTrack').innerHTML=[...sk,...sk].map(s=>`<span class="skill">${esc(s)}</span>`).join('');
+}
+function renderTimeline(){
+  $('#timeline').innerHTML=EXPERIENCE.map((e,i)=>`
+   <div class="titem reveal ${i===0?'open':''}">
+    <div class="tcard">
+      <button class="editbtn admin-only" onclick="event.stopPropagation();openExpForm(${i})">✏️</button>
+      <div class="trow" onclick="this.closest('.titem').classList.toggle('open')">
+        <div><h3>${esc(e.Company)}</h3><div class="role">${esc(e.Role)}</div></div>
+        <span class="year">${esc(e.Year)}</span>
+      </div>
+      <div class="tdesc">${fmt(LANG==='th'?e.Desc_TH:e.Desc_EN||e.Desc_TH)}</div>
+      <div class="toggle-hint">${UI.hint[LANG]}</div>
+    </div>
+   </div>`).join('');
+}
+function renderTabs(){
+  const types=[...new Set(PROJECTS.map(p=>LANG==='th'?(p.Type_TH||p.Type_EN):(p.Type_EN||p.Type_TH)))].filter(Boolean);
+  let html=`<button class="tab ${FILTER==='__ALL__'?'active':''}" onclick="setFilter('__ALL__')">${UI.all[LANG]}</button>`;
+  html+=types.map(t=>`<button class="tab ${FILTER===t?'active':''}" onclick="setFilter('${esc(t)}')">${esc(t)}</button>`).join('');
+  $('#tabs').innerHTML=html;
+}
+function setFilter(f){FILTER=f;renderTabs();renderGrid()}
+function renderGrid(){
+  const list=PROJECTS.filter(p=>{const t=LANG==='th'?(p.Type_TH||p.Type_EN):(p.Type_EN||p.Type_TH);return FILTER==='__ALL__'||t===FILTER});
+  $('#grid').innerHTML=list.map(p=>{
+    const gi=PROJECTS.indexOf(p);
+    const name=LANG==='th'?(p.Name_TH||p.Name_EN):(p.Name_EN||p.Name_TH);
+    const desc=LANG==='th'?(p.Desc_TH||''):(p.Desc_EN||p.Desc_TH||'');
+    const type=LANG==='th'?(p.Type_TH||p.Type_EN):(p.Type_EN||p.Type_TH);
+    return `<article class="pcard reveal in" data-tilt>
+      <button class="editbtn admin-only" onclick="openProjForm(${gi})">✏️</button>
+      <div class="pimg" onclick="openLb('${esc(p.imgs[0]||'')}')">
+        ${p.imgs[0]?`<img src="${esc(p.imgs[0])}" loading="lazy" alt="">`:''}
+        ${p.imgs.length>1?`<span class="imgcount">📷 ${p.imgs.length}</span>`:''}
+      </div>
+      <div class="pbody">
+        <div class="ptype">${esc(type)}</div>
+        <h3>${esc(name)}</h3>
+        <p class="pteaser">${esc(desc).slice(0,190)}…</p>
+        <div class="pfoot">
+          <span class="mini detail" onclick="openProject(${gi})">${UI.detail[LANG]}</span>
+          ${p.Link?`<a class="mini live" href="${esc(p.Link)}" target="_blank" rel="noopener">${UI.live[LANG]}</a>`:''}
+        </div>
+      </div></article>`;}).join('');
+  bindTilt();
+}
+function renderContact(){
+  $('#contactHead').innerHTML=UI.contactHead[LANG];
+  const email=C('contactEmail',''),line=C('contactLine',''),phone=C('contactPhone','');
+  $('#clinks').innerHTML=`
+    ${email?`<a class="clink" href="mailto:${esc(email)}"><span class="ico">✉️</span><span><small>Email</small>${esc(email)}</span></a>`:''}
+    ${line?`<a class="clink" href="#" onclick="copyLine(event,'${esc(line)}')"><span class="ico">💬</span><span><small>LINE ID (${LANG==='th'?'คลิกเพื่อคัดลอก':'click to copy'})</small>${esc(line)}</span></a>`:''}
+    ${phone?`<a class="clink" href="tel:${esc(phone.replace(/-/g,''))}"><span class="ico">📞</span><span><small>Phone</small>${esc(phone)}</span></a>`:''}`;
+}
+function renderAll(){
+  $('#expTitle').innerHTML=UI.expTitle[LANG];
+  $('#workTitle').innerHTML=UI.workTitle[LANG];
+  $('#langBtn').textContent=LANG==='th'?'EN':'TH';
+  renderHero();renderSkills();renderTimeline();renderTabs();renderGrid();renderContact();observe();
+}
+function toggleLang(){LANG=LANG==='th'?'en':'th';FILTER='__ALL__';renderAll()}
+
+/* ============ modal / gallery ============ */
+function openProject(i){
+  const p=PROJECTS[i];
+  const name=LANG==='th'?(p.Name_TH||p.Name_EN):(p.Name_EN||p.Name_TH);
+  const desc=LANG==='th'?(p.Desc_TH||''):(p.Desc_EN||p.Desc_TH||'');
+  const type=LANG==='th'?(p.Type_TH||p.Type_EN):(p.Type_EN||p.Type_TH);
+  const gallery=p.imgs.length?`
+    <img class="gallery-main" id="gMain" src="${esc(p.imgs[0])}" onclick="openLb(this.src)">
+    ${p.imgs.length>1?`<div class="thumbs">${p.imgs.map((u,j)=>`<img src="${esc(u)}" class="${j===0?'on':''}" onclick="swapG(this)">`).join('')}</div>`:''}`:'';
+  $('#modalContent').innerHTML=`
+    <div class="ptype">${esc(type)}</div><h3>${esc(name)}</h3><br>
+    ${gallery}<div class="modal-body">${fmt(desc)}</div>
+    ${p.Link?`<a class="btn btn-p" style="margin-top:20px" href="${esc(p.Link)}" target="_blank">${UI.live[LANG]}</a>`:''}`;
+  showModal();
+}
+function swapG(el){$('#gMain').src=el.src;document.querySelectorAll('.thumbs img').forEach(t=>t.classList.remove('on'));el.classList.add('on')}
+function showModal(){$('#modalOv').classList.add('show');document.body.style.overflow='hidden'}
+function closeModal(){$('#modalOv').classList.remove('show');document.body.style.overflow=''}
+function openLb(src){if(!src)return;$('#lbImg').src=src;$('#lightbox').classList.add('show')}
+function copyLine(e,id){e.preventDefault();navigator.clipboard&&navigator.clipboard.writeText(id);
+  const el=e.currentTarget.querySelector('small');const o=el.textContent;el.textContent='คัดลอกแล้ว ✓';setTimeout(()=>el.textContent=o,1500)}
+
+/* ============ ADMIN (ผ่าน API) ============ */
+function adminEntry(){
+  if(PIN){openAdminMenu();return}
+  $('#modalContent').innerHTML=`
+    <h3>🔐 Admin Login</h3><br>
+    <div class="form-field"><label>PIN</label>
+      <div class="pinrow"><input type="password" id="pinInput" placeholder="ใส่ PIN">
+      <button class="btn btn-p" onclick="doLogin()">เข้าสู่ระบบ</button></div></div>`;
+  showModal();
+  setTimeout(()=>{const el=$('#pinInput');el&&el.focus();
+    el&&el.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()})},100);
+}
+async function doLogin(){
+  const pin=$('#pinInput').value;
+  $('#modalBox').classList.add('saving');
+  try{
+    const ok=await apiPost('verify',{pin:pin});
+    $('#modalBox').classList.remove('saving');
+    if(ok){PIN=pin;document.body.classList.add('admin');$('#lockBtn').textContent='🔓';closeModal()}
+    else alert('PIN ไม่ถูกต้อง');
+  }catch(e){$('#modalBox').classList.remove('saving');alert(e.message)}
+}
+function openAdminMenu(){
+  $('#modalContent').innerHTML=`
+    <h3>🔓 Admin Menu</h3><br>
+    <div class="admin-list">
+      <div class="item"><span>แก้ไขเนื้อหาหลัก (Hero / Contact / Skills)</span><button class="btn btn-g" onclick="openContentEditor()">เปิด</button></div>
+      <div class="item"><span>เพิ่มผลงานใหม่</span><button class="btn btn-g" onclick="openProjForm(null)">เปิด</button></div>
+      <div class="item"><span>เพิ่มประสบการณ์ใหม่</span><button class="btn btn-g" onclick="openExpForm(null)">เปิด</button></div>
+      <div class="item"><span>เปลี่ยน PIN</span><button class="btn btn-g" onclick="openPinForm()">เปิด</button></div>
+      <div class="item"><span>ออกจากโหมดแอดมิน</span><button class="btn btn-g" onclick="adminLogout()">ออก</button></div>
+    </div>
+    <p style="color:var(--dim);font-size:.75rem;margin-top:14px">💡 ปุ่ม ✏️ จะปรากฏบนการ์ดผลงานและประสบการณ์ทุกใบ กดเพื่อแก้ไขได้เลย</p>`;
+  showModal();
+}
+function adminLogout(){PIN=null;document.body.classList.remove('admin');$('#lockBtn').textContent='🔒';closeModal()}
+
+function field(label,key,val,type){
+  return type==='textarea'
+   ?`<div class="form-field"><label>${label}</label><textarea data-k="${key}">${esc(val)}</textarea></div>`
+   :`<div class="form-field"><label>${label}</label><input data-k="${key}" value="${esc(val)}"></div>`;
+}
+function collect(){const o={};document.querySelectorAll('[data-k]').forEach(el=>o[el.dataset.k]=el.value);return o}
+async function save(sheetKey,row,obj){
+  $('#modalBox').classList.add('saving');
+  try{
+    if(row)await apiPost('saveRow',{pin:PIN,sheetKey:sheetKey,row:row,obj:obj});
+    else await apiPost('addRow',{pin:PIN,sheetKey:sheetKey,obj:obj});
+    localStorage.removeItem('portfolioData');
+    alert('บันทึกสำเร็จ ✓ กำลังรีเฟรช...');location.reload();
+  }catch(e){$('#modalBox').classList.remove('saving');alert('ผิดพลาด: '+e.message)}
+}
+
+function openProjForm(i){
+  const p=i===null?{}:PROJECTS[i];
+  $('#modalContent').innerHTML=`
+    <h3>${i===null?'＋ เพิ่มผลงานใหม่':'✏️ แก้ไขผลงาน'}</h3><br>
+    ${field('ประเภท (TH) เช่น Web App','Type_TH',p.Type_TH||'')}
+    ${field('ประเภท (EN)','Type_EN',p.Type_EN||'')}
+    ${field('ชื่อผลงาน (TH)','Name_TH',p.Name_TH||'')}
+    ${field('ชื่อผลงาน (EN)','Name_EN',p.Name_EN||'')}
+    ${field('รายละเอียด (TH)','Desc_TH',p.Desc_TH||'','textarea')}
+    ${field('รายละเอียด (EN)','Desc_EN',p.Desc_EN||'','textarea')}
+    ${field('ลิงก์เว็บจริง (ถ้ามี)','Link',p.Link||'')}
+    ${field('ลิงก์รูปภาพ (หลายรูปได้ — คั่นด้วย เว้นวรรค หรือขึ้นบรรทัดใหม่)','ImageURLs',p.ImageURLs||'','textarea')}
+    <div class="form-actions">
+      <button class="btn btn-p" onclick="save('projects',${i===null?'null':p._row},collect())">💾 บันทึก</button>
+      <button class="btn btn-g" onclick="closeModal()">ยกเลิก</button>
+    </div>`;
+  showModal();
+}
+function openExpForm(i){
+  const e=i===null?{}:EXPERIENCE[i];
+  $('#modalContent').innerHTML=`
+    <h3>${i===null?'＋ เพิ่มประสบการณ์':'✏️ แก้ไขประสบการณ์'}</h3><br>
+    ${field('ช่วงเวลา เช่น OCT 2025 - NOW','Year',e.Year||'')}
+    ${field('ชื่อบริษัท','Company',e.Company||'')}
+    ${field('ตำแหน่ง','Role',e.Role||'')}
+    ${field('รายละเอียด (TH)','Desc_TH',e.Desc_TH||'','textarea')}
+    ${field('รายละเอียด (EN)','Desc_EN',e.Desc_EN||'','textarea')}
+    <div class="form-actions">
+      <button class="btn btn-p" onclick="save('experience',${i===null?'null':e._row},collect())">💾 บันทึก</button>
+      <button class="btn btn-g" onclick="closeModal()">ยกเลิก</button>
+    </div>`;
+  showModal();
+}
+function openContentEditor(){
+  const keys=Object.keys(CONTENT);
+  $('#modalContent').innerHTML=`
+    <h3>✏️ แก้ไขเนื้อหาหลัก</h3>
+    <p style="color:var(--dim);font-size:.78rem;margin:8px 0 18px">เลือกหัวข้อที่ต้องการแก้ — เช่น heroDesc (คำแนะนำตัว), skills (ป้ายทักษะ คั่นด้วยจุลภาค), stats (ตัวเลข เช่น 3+|Years,24h|SLA)</p>
+    <div class="admin-list">
+      ${keys.map(k=>`<div class="item"><span>${esc(k)}</span><button class="btn btn-g" onclick="openContentForm('${esc(k)}')">แก้</button></div>`).join('')}
+    </div><br>
+    ${field('เพิ่ม Key ใหม่ (เช่น skills, stats, heroTag)','__newkey','')}
+    <button class="btn btn-g" onclick="openContentForm(document.querySelector('[data-k=__newkey]').value,true)">＋ เพิ่ม</button>`;
+  showModal();
+}
+function openContentForm(key,isNew){
+  if(!key)return alert('ใส่ชื่อ Key ก่อน');
+  const c=CONTENT[key]||{th:'',en:''};
+  $('#modalContent').innerHTML=`
+    <h3>✏️ ${esc(key)}</h3><br>
+    ${field('ภาษาไทย (TH)','TH',c.th,'textarea')}
+    ${field('English (EN)','EN',c.en,'textarea')}
+    <div class="form-actions">
+      <button class="btn btn-p" onclick="saveContent('${esc(key)}',${isNew?'true':'false'})">💾 บันทึก</button>
+      <button class="btn btn-g" onclick="openContentEditor()">← กลับ</button>
+    </div>`;
+}
+function saveContent(key,isNew){
+  const o=collect();
+  if(isNew)save('content',null,{Key:key,TH:o.TH,EN:o.EN});
+  else save('content',CONTENT[key]._row,{TH:o.TH,EN:o.EN});
+}
+function openPinForm(){
+  $('#modalContent').innerHTML=`
+    <h3>🔑 เปลี่ยน PIN</h3><br>
+    ${field('PIN ใหม่ (อย่างน้อย 4 ตัว)','__np','')}
+    <div class="form-actions">
+      <button class="btn btn-p" onclick="doSetPin()">💾 บันทึก</button>
+      <button class="btn btn-g" onclick="closeModal()">ยกเลิก</button>
+    </div>`;
+}
+async function doSetPin(){
+  const np=document.querySelector('[data-k=__np]').value;
+  try{await apiPost('setPin',{pin:PIN,newPin:np});PIN=np;alert('เปลี่ยน PIN สำเร็จ ✓');closeModal()}
+  catch(e){alert(e.message)}
+}
+
+/* ============ effects ============ */
+let typeTimer=null;
+function startTyping(text){
+  clearTimeout(typeTimer);let i=0;
+  (function t(){if(i<=text.length){$('#typing').textContent=text.slice(0,i++);typeTimer=setTimeout(t,60)}})();
+}
+let countersDone=false;
+function runCounters(){if(countersDone)return;countersDone=true;
+  document.querySelectorAll('[data-count]').forEach(el=>{
+    const end=+el.dataset.count;let cur=0;const step=Math.max(1,Math.round(end/40));
+    const t=setInterval(()=>{cur+=step;if(cur>=end){cur=end;clearInterval(t)}el.textContent=cur},30);});
+}
+let io;
+function observe(){
+  io&&io.disconnect();
+  io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in')}),{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+}
+function bindTilt(){
+  document.querySelectorAll('[data-tilt]').forEach(c=>{
+    c.onmousemove=e=>{const r=c.getBoundingClientRect();
+      const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      c.style.transform=`perspective(900px) rotateY(${x*7}deg) rotateX(${-y*7}deg) translateY(-4px)`;};
+    c.onmouseleave=()=>c.style.transform='';});
+}
+boot();
+</script>
+</body>
+</html>
