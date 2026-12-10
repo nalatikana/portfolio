@@ -61,10 +61,6 @@ window.LOCAL_WORKS = [
     en:['Control tower: jobs by date range, waiting for CS, at risk, and field staff on duty; export to PDF or Excel','Timeline per job from pickup to billing, with missing documents and a photo button on each step','Field app with one-button scan that tells inbound from outbound; menus follow each role','Photo evidence grouped by stage: view large, save, or download a whole job as a ZIP','16 role-based permission sets; customers see only their own jobs','Clock in with GPS, a photo and a PIN; request leave and overtime']
   },
   tech:['Next.js 16','Node.js API','PostgreSQL','Object storage','Python FastAPI · OpenCV · zxing-cpp','Telegram alerts','GitHub Actions + Docker, auto-rollback on failed health check'],
-  note:{
-    th:'ภาพหน้าจอจริงจากระบบทดสอบ (SIT) ใช้ข้อมูลตัวอย่าง ไม่มีข้อมูลลูกค้าจริง · ตัวเลข commits และชุดทดสอบนับจาก repo จริง',
-    en:'Real screens from the test environment (SIT) with sample data; no customer data. Commit and test counts are from the real repo.'
-  },
   imgs:[
     {src:'works/scd-transport/01-timeline.jpg',th:'ไทม์ไลน์ปฏิบัติการของแต่ละงาน พร้อมเอกสารที่ยังขาดและปุ่มดูรูป',en:'Operation timeline per job, with missing documents and photo buttons'},
     {src:'works/scd-transport/02-dashboard.jpg',th:'Control Tower: แดชบอร์ดผู้บริหาร',en:'Control tower: executive dashboard'},
