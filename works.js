@@ -7,6 +7,74 @@
    ===================================================================== */
 window.LOCAL_WORKS = [
 {
+  id:'scd-transport',
+  status:'live',
+  year:'2026',
+  type:{th:'Web App',en:'Web App'},
+  name:{th:'S.C.D. Transport — ระบบติดตามงานขนส่งสินค้าทางอากาศ ครบวงจร',en:'S.C.D. Transport — End-to-End Air Cargo Operations Platform'},
+  tagline:{
+    th:'ติดตามสินค้าส่งออกทุกชิ้น ตั้งแต่รับจากลูกค้า เข้าคลัง ติดแท็ก ส่งถึงสนามบิน จนวางบิล ในระบบเดียว ทั้งเว็บสำหรับสำนักงานและแอปมือถือสำหรับทีมหน้างาน',
+    en:'One system that follows every export shipment from customer pickup to warehouse, tagging and QA, the airport terminal and billing, with a web control tower for the office and a mobile app for the field.'
+  },
+  summary:{
+    th:'<b>ทำเพื่ออะไร:</b> งานส่งออกหนึ่งชิ้นผ่านมือหลายทีม ทั้ง CS คนขับ คลัง คนติดแท็ก QA ทีม Terminal และบัญชี ระบบนี้รวมสถานะ เอกสาร และรูปไว้ที่งานเดียว ทุกคนเห็นข้อมูลชุดเดียวกัน',
+    en:'<b>Why:</b> one export shipment passes through CS, drivers, the warehouse, taggers, QA, the terminal team and accounting. The platform keeps status, documents and photos on one job, so everyone sees the same record.'
+  },
+  numbers:[
+    {v:'10',th:'ขั้นตอนงานหลัก',en:'workflow steps'},
+    {v:'16',th:'บทบาทผู้ใช้',en:'user roles'},
+    {v:'1,119',th:'ชุดทดสอบอัตโนมัติ',en:'automated tests'},
+    {v:'707',th:'commits ใน ~5 เดือน (ก.ค.–ธ.ค. 2026)',en:'commits in ~5 months (Jul–Dec 2026)'}
+  ],
+  helps:{
+    th:['รู้ทันทีว่างานแต่ละชิ้นอยู่ขั้นไหน ค้างที่ใคร และงานไหนเสี่ยงไม่ทันเที่ยวบิน','หน้างานสแกนบาร์โค้ดปุ่มเดียว ระบบพาไปขั้นถัดไปเอง ลดการพิมพ์ผิด','ทุกขั้นเก็บรูปหลักฐาน เวลา ผู้ทำ และ GPS ตรวจย้อนได้ ดาวน์โหลดทั้งงานเป็น ZIP ได้','คนติดแท็กกับคน QA ต้องเป็นคนละคน ลดความผิดพลาดก่อนส่งออก'],
+    en:['See where each shipment is, who holds it, and which jobs risk missing their flight','Field staff scan one barcode and the app opens the next step, cutting typing errors','Every step keeps photo evidence, time, person and GPS; download a whole job as a ZIP','Tagging and QA must be done by two different people before export']
+  },
+  steps:{
+    th:[
+      {h:'CS เปิดงาน',d:'นำเข้าไฟล์ ยืนยัน Invoice จัดกลุ่มงาน (CS · Admin)'},
+      {h:'คนขับรับสินค้า',d:'ถ่ายรูป GPS ลายเซ็น ใบ Cargo (Driver)'},
+      {h:'ถึงคลัง WH3',d:'ลงของที่ Dock ใบตรวจปล่อย (WH3)'},
+      {h:'รับเข้าคลัง',d:'สแกน House แนบเอกสาร นับจำนวน (WH Staff)'},
+      {h:'ติดแท็ก',d:'สแกนแท็กทุกกล่อง ถ่ายรูป (Tagging)'},
+      {h:'QA ตรวจ',d:'คนละคนกับคนติดแท็ก แล้วปิดรับเข้า (QA)'},
+      {h:'เตรียมส่งออก',d:'หา Location หยิบของ ทำ Load Plan (WH · Check House)'},
+      {h:'จอง AOT',d:'จองคิวเข้าสนามบิน รออนุมัติ (Console)'},
+      {h:'Terminal',d:'ชั่งน้ำหนัก วัดขนาด X-Ray โหลดถาด (Terminal)'},
+      {h:'วางบิล',d:'สร้าง Invoice ส่งอีเมล ติดตาม Due date (Billing)'}
+    ],
+    en:[
+      {h:'CS opens the job',d:'Import files, confirm invoice, group jobs (CS · Admin)'},
+      {h:'Driver pickup',d:'Photos, GPS, signature, cargo form (Driver)'},
+      {h:'Arrive at WH3',d:'Unload at the dock, release document (WH3)'},
+      {h:'Warehouse receiving',d:'Scan House, attach documents, count (WH Staff)'},
+      {h:'Tagging',d:'Scan every carton tag, photo (Tagging)'},
+      {h:'QA check',d:'A different person from the tagger, then close (QA)'},
+      {h:'Outbound prep',d:'Locate, pick, load plan (WH · Check House)'},
+      {h:'AOT booking',d:'Airport queue booking and approval (Console)'},
+      {h:'Terminal',d:'Weigh, measure, X-Ray, load (Terminal)'},
+      {h:'Billing',d:'Invoice, email, due-date follow-up (Billing)'}
+    ]
+  },
+  features:{
+    th:['Control Tower: ภาพรวมงานตามช่วงวันที่ งานรอ CS ยืนยัน งานเสี่ยง และพนักงานหน้างานที่เข้างานอยู่ ส่งออก PDF หรือ Excel ได้','ไทม์ไลน์ของแต่ละงาน ตั้งแต่ Pickup ถึง Billing พร้อมเอกสารที่ยังขาด และปุ่มดูรูปของแต่ละขั้น','แอปหน้างาน สแกนปุ่มเดียว ระบบแยกเองว่าเป็นงานเข้าคลังหรือส่งออก เมนูแสดงตามบทบาท','รูปหลักฐานแยกตามขั้น ดูใหญ่ เซฟลงเครื่อง หรือดาวน์โหลดทั้งงานเป็น ZIP','สิทธิ์ตามบทบาท 16 แบบ ลูกค้าเห็นเฉพาะงานของตัวเอง','ลงเวลาเข้างานด้วย GPS รูปถ่าย และ PIN ขอลาและ OT ได้'],
+    en:['Control tower: jobs by date range, waiting for CS, at risk, and field staff on duty; export to PDF or Excel','Timeline per job from pickup to billing, with missing documents and a photo button on each step','Field app with one-button scan that tells inbound from outbound; menus follow each role','Photo evidence grouped by stage: view large, save, or download a whole job as a ZIP','16 role-based permission sets; customers see only their own jobs','Clock in with GPS, a photo and a PIN; request leave and overtime']
+  },
+  tech:['Next.js 16','Node.js API','PostgreSQL','Object storage','Python FastAPI · OpenCV · zxing-cpp','Telegram alerts','GitHub Actions + Docker, auto-rollback on failed health check'],
+  note:{
+    th:'ภาพหน้าจอจริงจากระบบทดสอบ (SIT) ใช้ข้อมูลตัวอย่าง ไม่มีข้อมูลลูกค้าจริง · ตัวเลข commits และชุดทดสอบนับจาก repo จริง',
+    en:'Real screens from the test environment (SIT) with sample data; no customer data. Commit and test counts are from the real repo.'
+  },
+  imgs:[
+    {src:'works/scd-transport/01-timeline.jpg',th:'ไทม์ไลน์ปฏิบัติการของแต่ละงาน พร้อมเอกสารที่ยังขาดและปุ่มดูรูป',en:'Operation timeline per job, with missing documents and photo buttons'},
+    {src:'works/scd-transport/02-dashboard.jpg',th:'Control Tower: แดชบอร์ดผู้บริหาร',en:'Control tower: executive dashboard'},
+    {src:'works/scd-transport/03-photos-web.jpg',th:'รูปหลักฐานทั้งหมดของงาน แยกตามขั้น ดาวน์โหลด ZIP ได้',en:'All photos of a job grouped by stage, with ZIP download'},
+    {src:'works/scd-transport/04-mobile-home.jpg',fit:'contain',th:'แอปหน้างาน: สแกนปุ่มเดียว และเช็คอินด้วยรูปและ GPS',en:'Field app: one-button scan and photo + GPS check-in'},
+    {src:'works/scd-transport/05-mobile-menu.jpg',fit:'contain',th:'เมนูงานตามบทบาท: เข้างาน Inbound แท็ก/QA ย้าย Location',en:'Role menu: check-in, inbound, tag/QA, location move'},
+    {src:'works/scd-transport/06-mobile-photos.jpg',fit:'contain',th:'ดูรูปของงานบนมือถือ',en:'Job photos on mobile'}
+  ]
+},
+{
   id:'event-erp',
   status:'live',
   year:'2026',
