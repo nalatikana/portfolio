@@ -86,6 +86,17 @@ h1{font-size:clamp(44px,6vw,76px);line-height:1.12;letter-spacing:-.025em;font-w
 .hero-desc p+p{margin-top:12px}
 .hero-desc p:first-child{color:var(--ink-2);font-size:17px}
 .cta{display:flex;gap:12px;flex-wrap:wrap}
+/* เส้นทางอาชีพใต้คำแนะนำตัว: บัญชี → ... → PM & BA */
+.hero-path{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 0;margin:-8px 0 32px;max-width:620px}
+.hero-path li{display:flex;align-items:center;font-size:14px;line-height:1.4}
+.hero-path li span{display:inline-flex;flex-direction:column;padding:6px 12px;border-radius:12px;background:var(--surface);box-shadow:0 0 0 1px var(--line);color:var(--ink-2);font-weight:600}
+.hero-path li span small{font-size:12px;font-weight:500;color:var(--muted)}
+.hero-path li+li::before{content:'';width:18px;height:2px;margin:0 4px;background:linear-gradient(90deg,var(--line),var(--blue));border-radius:2px}
+.hero-path li:last-child span{background:var(--blue);color:#fff;box-shadow:none}
+.hero-path li:last-child span small{color:rgba(255,255,255,.85)}
+.hero-path li{opacity:0;transform:translateY(6px);animation:pathIn .5s ease-out forwards}
+@keyframes pathIn{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.hero-path li{animation:none;opacity:1;transform:none}}
 
 .visual{position:relative;padding:24px 24px 48px 48px}
 .photo{position:relative;aspect-ratio:4/5;max-width:420px;margin-left:auto;border-radius:var(--r-l);overflow:hidden;background:linear-gradient(160deg,#FBE3E7,#F3C2CB);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:800;color:rgba(196,30,58,.45)}
@@ -440,6 +451,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--bg
         <div class="hero-kicker" id="heroTag"></div>
         <h1 id="heroTitle"></h1>
         <div class="hero-desc" id="heroDesc"></div>
+        <ol class="hero-path" id="heroPath" aria-label="เส้นทางอาชีพ"></ol>
         <div class="cta">
           <a class="btn btn-p" href="#work" id="btnWork"></a>
           <a class="btn btn-g" href="#now" id="btnNow"></a>
@@ -674,6 +686,10 @@ function renderHero(){
   // คำสุดท้ายของหัวข้อ ขีดเส้นใต้แบบลายมือ
   const w=title.split(' ');
   $('#heroTitle').innerHTML=w.length>1?esc(w.slice(0,-1).join(' '))+' <span class="swash">'+esc(w[w.length-1])+SWASH+'</span>':esc(title);
+  { const hp=C('heroPath','').split(/\s*>\s*/).filter(Boolean);
+    $('#heroPath').setAttribute('aria-label',L('เส้นทางอาชีพ','Career path'));
+    $('#heroPath').style.display=hp.length?'':'none';
+    $('#heroPath').innerHTML=hp.map((x,i)=>{const [t,y]=x.split('|');return `<li style="animation-delay:${.15+i*.12}s"><span>${esc(t)}${y?`<small>${esc(y)}</small>`:''}</span></li>`}).join(''); }
   $('#heroDesc').innerHTML=C('heroDesc','').split(/\n\s*\n/).map(p=>p.replace(/\s+/g,' ').trim()).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('');
   $('#btnWork').innerHTML=UI.btnWork[LANG]+ICON.arrow;
   $('#btnNow').textContent=UI.btnNow[LANG];
