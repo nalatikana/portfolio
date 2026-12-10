@@ -99,7 +99,7 @@ window.LOCAL_WORKS = [
   type:{th:"Decision Support",en:"Decision Support"},
   name:{th:"OpenInnoScore™ — ต้นแบบระบบสนับสนุนการตัดสินใจ",en:"OpenInnoScore™ — Decision-Support Prototype"},
   tagline:{th:'',en:''},
-  imgs:[{src:'works/_wip/openinnoscore.jpg',th:'',en:''}]
+  imgs:[{src:'works/wip/openinnoscore.jpg',th:'',en:''}]
 },
 {
   id:'kliq-passport',
@@ -410,6 +410,6 @@ window.LOCAL_WORKS = [
   type:{th:"UX / Mockup",en:"UX / Mockup"},
   name:{th:"ระบบแท็กงานสาขา",en:"Branch Task Tagging System"},
   tagline:{th:'',en:''},
-  imgs:[{src:'works/_wip/branch-task.jpg',th:'',en:''}]
+  imgs:[{src:'works/wip/branch-task.jpg',th:'',en:''}]
 }
 ];
