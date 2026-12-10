@@ -3,311 +3,593 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Naltikan Portfolio | Strategic Sales & Operations</title>
-<meta name="description" content="Naltikan Phanlukfak — Sales & Operations professional building audit-ready systems with Google Apps Script, Supabase, Vercel and Power BI">
-<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<title>Naltikan Portfolio | Project Manager & Business Analyst</title>
+<meta name="description" content="Naltikan Phanlukfak — Project Manager & Business Analyst: requirements, process and system design, UAT and executive dashboards, with a background in audit">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+/* ===== ระบบพื้นฐาน =====
+   ระยะห่าง: 4 8 12 16 24 32 48 64 96
+   ขนาดตัวอักษร: 13 15 17 24 40 (+ hero / ตัวเลขแถบสถิติ)
+   สี: ขาวอมชมพู / หมึกเข้ม / แดงประจำวันอาทิตย์ (ชื่อตัวแปรยังเป็น --blue) / ทอง (สถานะ "ปัจจุบัน" และเส้นขีดเน้น) */
 :root{
-  --bg:#0B0F19;
-  --violet:#8B5CF6; --cyan:#22D3EE; --pink:#EC4899;
-  --text:#E7EAF3; --dim:#9AA3B8;
-  --glass:rgba(255,255,255,.055);
-  --glass-strong:rgba(255,255,255,.09);
-  --stroke:rgba(255,255,255,.12);
+  --bg:#FAF6F5; --surface:#FFFFFF; --soft:#F7EAEC;
+  --ink:#1C1214; --ink-2:#463A3D; --muted:#6B5F62;
+  --line:#EDE2E3;
+  --blue:#C41E3A; --blue-d:#8A1228; --blue-soft:#FCE9EC;
+  --now:#9A6700; --now-soft:#FBF2D9;
+  --ok:#17784A;
+  --sans:'Plus Jakarta Sans','IBM Plex Sans Thai',Tahoma,'Leelawadee UI',sans-serif;
+  --wrap:1180px;
+  --r-s:12px; --r:20px; --r-l:32px;
+  --shadow:0 1px 2px rgba(15,18,34,.04),0 12px 32px -12px rgba(15,18,34,.12);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:'Kanit',sans-serif;font-weight:300;background:var(--bg);color:var(--text);overflow-x:hidden}
-h1,h2,h3{font-weight:600}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{font-family:var(--sans);font-size:17px;line-height:1.65;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 32px}
+.kicker{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+h1,h2,h3{font-weight:700;line-height:1.25;text-wrap:balance}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
-/* loader */
-#loader{position:fixed;inset:0;background:var(--bg);z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity .5s}
+/* ===== loader ===== */
+#loader{position:fixed;inset:0;background:var(--bg);z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .4s}
 #loader.hide{opacity:0;pointer-events:none}
-.spin{width:52px;height:52px;border-radius:50%;border:3px solid rgba(255,255,255,.1);border-top-color:var(--cyan);animation:sp 1s linear infinite}
+.spin{width:40px;height:40px;border-radius:50%;border:3px solid var(--soft);border-top-color:var(--blue);animation:sp .9s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-#loader p{color:var(--dim);font-size:.85rem;letter-spacing:2px}
-#loadErr{display:none;text-align:center;color:var(--dim);font-size:.9rem;line-height:2}
+#loadMsg{color:var(--muted);font-size:15px}
+#loadErr{display:none;text-align:center;color:var(--ink-2);font-size:15px}
+#loadErr .btn{margin-top:16px}
 
-.blob{position:fixed;border-radius:50%;filter:blur(110px);opacity:.35;z-index:0;pointer-events:none;animation:float 18s ease-in-out infinite alternate}
-.b1{width:520px;height:520px;background:var(--violet);top:-140px;left:-120px}
-.b2{width:460px;height:460px;background:var(--cyan);top:35%;right:-160px;animation-delay:-6s}
-.b3{width:420px;height:420px;background:var(--pink);bottom:-140px;left:30%;opacity:.22;animation-delay:-12s}
-@keyframes float{from{transform:translateY(0) scale(1)}to{transform:translateY(70px) scale(1.12)}}
-main{position:relative;z-index:1}
+/* ===== header ===== */
+header{position:sticky;top:0;z-index:100;background:rgba(244,247,252,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.hbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:76px;gap:16px}
+.brand{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:20px;text-decoration:none;letter-spacing:-.01em}
+.brand svg{width:28px;height:28px}
+.hnav{display:flex;gap:4px}
+.hnav a{font-size:15px;font-weight:500;text-decoration:none;color:var(--ink-2);padding:8px 16px;border-radius:999px;position:relative}
+.hnav a:hover{color:var(--ink);background:var(--surface)}
+.hright{display:flex;justify-content:flex-end;align-items:center;gap:8px}
+.iconbtn{min-width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--surface);border-radius:999px;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink-2);padding:0 12px}
+.iconbtn:hover{border-color:var(--ink);color:var(--ink)}
+.iconbtn svg{width:18px;height:18px}
+body.admin #lockBtn{color:var(--ok);border-color:var(--ok)}
 
-nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);width:min(1140px,94%);z-index:100;
-  display:flex;justify-content:space-between;align-items:center;padding:12px 26px;border-radius:20px;
-  background:rgba(15,20,34,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--stroke);
-  box-shadow:0 8px 32px rgba(0,0,0,.35)}
-.brand{font-weight:700;letter-spacing:3px;font-size:1.05rem;background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
-.nav-r{display:flex;align-items:center;gap:22px}
-.nav-r a{color:var(--dim);text-decoration:none;font-size:.8rem;letter-spacing:2px;text-transform:uppercase;transition:.3s;font-weight:400}
-.nav-r a:hover{color:#fff;text-shadow:0 0 14px var(--cyan)}
-.lang,.lockbtn{border:1px solid var(--stroke);background:var(--glass);color:var(--cyan);padding:6px 14px;border-radius:12px;cursor:pointer;font-family:'Kanit';letter-spacing:1px;transition:.3s;font-size:.85rem}
-.lang:hover{background:var(--cyan);color:#062028;box-shadow:0 0 20px rgba(34,211,238,.5)}
-.lockbtn{color:var(--dim)}
-body.admin .lockbtn{color:#4ADE80;border-color:rgba(74,222,128,.5);box-shadow:0 0 14px rgba(74,222,128,.25)}
+/* ===== buttons ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 28px;border-radius:999px;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer;border:1.5px solid var(--ink);transition:background .2s,color .2s,transform .2s}
+.btn-p{background:var(--ink);color:#fff}
+.btn-p:hover{background:var(--blue);border-color:var(--blue);transform:translateY(-2px)}
+.btn-g{background:transparent;color:var(--ink)}
+.btn-g:hover{background:var(--ink);color:#fff}
+.btn-sm{min-height:44px;padding:0 20px}
+.btn svg{width:16px;height:16px}
 
-#hero{min-height:100vh;display:flex;align-items:center;padding:130px 6% 60px;gap:50px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
-.hero-l{flex:1 1 460px}
-.eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--cyan);letter-spacing:3px;font-size:.72rem;text-transform:uppercase;font-weight:400;
-  border:1px solid rgba(34,211,238,.35);padding:7px 16px;border-radius:999px;background:rgba(34,211,238,.07);margin-bottom:26px}
-.eyebrow::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:pulse 1.6s infinite}
-@keyframes pulse{50%{opacity:.3}}
-h1{font-size:clamp(2.3rem,5vw,4rem);line-height:1.15;min-height:2.3em}
-h1 .grad{background:linear-gradient(90deg,#fff 10%,var(--cyan) 55%,var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
-.caret{display:inline-block;width:3px;height:.9em;background:var(--cyan);margin-left:6px;vertical-align:-.1em;animation:blink 1s step-end infinite}
-@keyframes blink{50%{opacity:0}}
-.hero-desc{color:var(--dim);max-width:560px;margin:26px 0 34px;line-height:1.9;font-size:.93rem}
-.cta{display:flex;gap:16px;flex-wrap:wrap}
-.btn{padding:12px 30px;border-radius:14px;font-family:'Kanit';font-weight:400;font-size:.9rem;letter-spacing:1px;cursor:pointer;text-decoration:none;transition:.3s;border:1px solid transparent;display:inline-block}
-.btn-p{background:linear-gradient(90deg,var(--violet),var(--cyan));color:#fff;box-shadow:0 8px 28px rgba(139,92,246,.4)}
-.btn-p:hover{transform:translateY(-3px);box-shadow:0 14px 38px rgba(34,211,238,.45)}
-.btn-g{border-color:var(--stroke);color:var(--text);background:var(--glass);backdrop-filter:blur(10px)}
-.btn-g:hover{border-color:var(--cyan);color:var(--cyan)}
-.stats{display:flex;gap:38px;margin-top:52px;flex-wrap:wrap}
-.stat .num{font-size:2.4rem;font-weight:700;background:linear-gradient(180deg,#fff,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
-.stat .lbl{color:var(--dim);font-size:.7rem;letter-spacing:2px;text-transform:uppercase;margin-top:4px;font-weight:400}
+/* ===== hero ===== */
+#hero{position:relative;padding:48px 0 96px;background:radial-gradient(60% 70% at 85% 30%,#FBE1E5 0%,rgba(251,225,229,0) 70%)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:64px;align-items:center}
+.hero-kicker{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 16px 6px 8px;font-size:13px;font-weight:500;color:var(--ink-2);margin-bottom:24px}
+.hero-kicker .pill{white-space:nowrap;background:var(--blue-soft);color:var(--blue);border-radius:999px;padding:2px 8px;font-weight:600}
+.hero-kicker{max-width:100%;flex-wrap:wrap;row-gap:4px}
+@media(max-width:480px){.hero-kicker{border-radius:16px}.hero-kicker .pill{white-space:normal}}
+h1{font-size:clamp(44px,6vw,76px);line-height:1.12;letter-spacing:-.025em;font-weight:800}
+.swash{position:relative;white-space:nowrap;display:inline-block}
+.swash svg{position:absolute;left:-2%;bottom:-.14em;width:104%;height:.32em;overflow:visible}
+.swash path{fill:none;stroke:var(--now);stroke-width:4;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420;animation:draw 1.1s .5s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.hero-desc{color:var(--muted);max-width:560px;margin:28px 0 32px;font-size:16px;line-height:1.75}
+.hero-desc p+p{margin-top:12px}
+.hero-desc p:first-child{color:var(--ink-2);font-size:17px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
 
-.hero-r{flex:0 1 380px;display:flex;justify-content:center}
-.avatar-wrap{position:relative;width:300px;height:300px}
-.ring{position:absolute;inset:0;border-radius:50%;border:1.5px dashed rgba(34,211,238,.5);animation:spin 22s linear infinite}
-.ring2{inset:-24px;border-color:rgba(139,92,246,.35);animation-duration:34s;animation-direction:reverse}
-@keyframes spin{to{transform:rotate(360deg)}}
-.avatar{position:absolute;inset:22px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,rgba(139,92,246,.35),rgba(34,211,238,.25));
-  backdrop-filter:blur(8px);border:1px solid var(--stroke);display:flex;align-items:center;justify-content:center;
-  font-size:3.2rem;font-weight:700;color:rgba(255,255,255,.9);box-shadow:0 0 70px rgba(139,92,246,.35)}
-.avatar img{width:100%;height:100%;object-fit:cover}
-.chip{position:absolute;padding:8px 15px;border-radius:14px;background:rgba(15,20,34,.7);backdrop-filter:blur(14px);border:1px solid var(--stroke);
-  font-size:.72rem;font-weight:400;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:bob 4s ease-in-out infinite}
-.c1{top:6px;right:-42px;color:var(--cyan)}
-.c2{bottom:26px;left:-58px;color:var(--violet);animation-delay:-2s}
-@keyframes bob{50%{transform:translateY(-10px)}}
+.visual{position:relative;padding:24px 24px 48px 48px}
+.photo{position:relative;aspect-ratio:4/5;max-width:420px;margin-left:auto;border-radius:var(--r-l);overflow:hidden;background:linear-gradient(160deg,#FBE3E7,#F3C2CB);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:800;color:rgba(196,30,58,.45)}
+.photo img{width:100%;height:100%;object-fit:cover}
+/* showcase: ภาพหน้าจอผลงานจริงซ้อนกันและสลับหน้าเอง */
+.photo.show{display:block;background:var(--blue-d);isolation:isolate}
+.photo.show::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(420px 320px at 80% 0%,rgba(255,128,150,.5),transparent 70%),radial-gradient(360px 300px at 0% 100%,rgba(255,255,255,.16),transparent 70%),linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px) 0 0/28px 28px}
+.sc{position:absolute;left:8%;top:24%;width:84%;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.5),0 30px 60px -20px rgba(40,6,14,.7);transition:transform .9s cubic-bezier(.2,.75,.2,1),opacity .9s,filter .9s;cursor:pointer;border:0;padding:0}
+.sc img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block}
+.sc[data-p="0"]{transform:translate(0,0) rotate(-2deg);z-index:4}
+.sc[data-p="1"]{transform:translate(9%,-24%) rotate(4deg) scale(.9);z-index:3;filter:brightness(.82)}
+.sc[data-p="2"]{transform:translate(-8%,-44%) rotate(-7deg) scale(.8);z-index:2;filter:brightness(.66)}
+.sc[data-p="3"]{transform:translate(0,-60%) rotate(0) scale(.7);z-index:1;opacity:0}
+.sc-dots{position:absolute;right:24px;bottom:96px;z-index:5;display:flex;gap:6px}
+.sc-dots i{width:6px;height:6px;border-radius:9px;background:rgba(255,255,255,.4);transition:width .3s,background .3s}
+.sc-dots i.on{width:18px;background:#fff}
+@media (prefers-reduced-motion:reduce){.sc{transition:none}}
+.doodle{position:absolute;pointer-events:none;color:var(--blue)}
+.d1{top:0;left:24px;width:56px}
+.d2{bottom:16px;right:0;width:120px;color:#EFA3B0}
+.float{position:absolute;background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:16px;text-decoration:none;animation:bob 5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.f-now{left:0;bottom:64px;max-width:280px}
+.f-now .row{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.f-now .lbl{font-size:13px;font-weight:600;color:var(--now)}
+.f-now b{display:block;font-size:15px;line-height:1.45}
+.f-now small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.f-count{top:48px;right:-8px;display:flex;align-items:center;gap:12px;animation-delay:-2.5s}
+.f-count .ic{width:40px;height:40px;border-radius:12px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center}
+.f-count .ic svg{width:20px;height:20px}
+.f-count b{font-size:20px;line-height:1.1;display:block}
+.f-count small{font-size:13px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--now);flex:none;position:relative}
+.dot::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1px solid var(--now);animation:ping 2s ease-out infinite}
+@keyframes ping{from{transform:scale(.6);opacity:.7}to{transform:scale(1.7);opacity:0}}
 
-section{padding:90px 6%;max-width:1240px;margin:0 auto}
-.sec-head{margin-bottom:48px;display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:16px}
-.sec-tag{color:var(--cyan);letter-spacing:3px;font-size:.7rem;text-transform:uppercase;font-weight:400}
-h2{font-size:clamp(1.7rem,3.4vw,2.4rem);margin-top:8px}
-h2 .grad{background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+/* ===== stats band ===== */
+.band{background:var(--blue-d);color:#fff;position:relative;overflow:hidden;padding:56px 0}
+.band::before{content:'';position:absolute;inset:0;background:radial-gradient(600px 360px at 12% 20%,rgba(255,255,255,.14),transparent 70%),linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px) 0 0/32px 32px;pointer-events:none}
+.band .wrap{position:relative}
+.band-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:24px;align-items:stretch}
+.feat{background:#fff;color:var(--ink);border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:20px;box-shadow:0 24px 48px -24px rgba(0,0,0,.45)}
+.feat .k{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
+.feat .big{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;line-height:1}
+.feat .big .from{font-size:40px;font-weight:700;color:var(--muted);text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:rgba(93,100,121,.55)}
+.feat .big .arr{font-size:28px;color:var(--blue);font-weight:700}
+.feat .big .to{font-size:72px;font-weight:800;letter-spacing:-.03em;color:var(--blue)}
+.feat .big small{font-size:22px;font-weight:700;margin-left:4px}
+.feat .save{margin-left:auto;align-self:center;background:var(--now-soft);color:var(--now);font-weight:700;font-size:14px;border-radius:999px;padding:6px 12px;white-space:nowrap}
+.feat p{font-size:16px;line-height:1.65;color:var(--ink-2)}
+.bars{display:grid;gap:10px}
+.bars .row{display:grid;grid-template-columns:88px 1fr 52px;align-items:center;gap:12px;font-size:14px;color:var(--ink-2)}
+.bars .row b{font-variant-numeric:tabular-nums;text-align:right;color:var(--ink)}
+.bars .tr{height:12px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bars .fl{height:100%;border-radius:99px;background:#B4A6A9;width:0;transition:width 1.1s cubic-bezier(.2,.7,.2,1)}
+.bars .row.after .fl{background:var(--blue)}
+.band.in .bars .fl{width:var(--w)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:24px;border-radius:20px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);transition:background .2s,transform .2s}
+.stat:hover{background:rgba(255,255,255,.13);transform:translateY(-2px)}
+.stat .v{font-size:44px;font-weight:700;line-height:1;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stat .v small{font-size:18px;font-weight:600;margin-left:6px;opacity:.9}
+.stat .d{font-size:14px;line-height:1.55;color:rgba(255,255,255,.92)}
+@media (prefers-reduced-motion:reduce){.bars .fl{transition:none}}
 
-.marquee{overflow:hidden;border-block:1px solid var(--stroke);padding:20px 0;background:var(--glass);backdrop-filter:blur(8px)}
-.track{display:flex;gap:14px;width:max-content;animation:scrollx 32s linear infinite}
-.marquee:hover .track{animation-play-state:paused}
-@keyframes scrollx{to{transform:translateX(-50%)}}
-.skill{white-space:nowrap;padding:9px 20px;border-radius:999px;border:1px solid var(--stroke);background:rgba(255,255,255,.04);
-  font-size:.8rem;font-weight:400;color:var(--dim);transition:.3s}
-.skill:hover{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 16px rgba(34,211,238,.35)}
+/* ===== sections ===== */
+section{padding:96px 0}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:48px;flex-wrap:wrap}
+h2{font-size:40px;letter-spacing:-.02em;margin-top:8px}
+.sec-sub{color:var(--muted);font-size:17px;margin-top:12px;max-width:560px}
 
-.timeline{position:relative;padding-left:34px}
-.timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--cyan),var(--violet),transparent)}
-.titem{position:relative;margin-bottom:34px}
-.titem::before{content:'';position:absolute;left:-32px;top:26px;width:14px;height:14px;border-radius:50%;
-  background:var(--bg);border:3px solid var(--cyan);box-shadow:0 0 14px var(--cyan)}
-.tcard{background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--stroke);border-radius:22px;padding:28px 30px;transition:.35s;position:relative}
-.tcard:hover{background:var(--glass-strong);border-color:rgba(34,211,238,.4);transform:translateX(6px)}
-.trow{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;cursor:pointer}
-.tcard h3{font-size:1.12rem}
-.role{color:var(--cyan);font-size:.78rem;letter-spacing:1.5px;text-transform:uppercase;margin-top:4px;font-weight:400}
-.year{font-size:.75rem;font-weight:400;color:var(--violet);border:1px solid rgba(139,92,246,.4);padding:5px 14px;border-radius:999px;background:rgba(139,92,246,.08);white-space:nowrap}
-.tdesc{max-height:0;overflow:hidden;transition:max-height .5s ease;color:var(--dim);font-size:.88rem;line-height:1.9}
-.titem.open .tdesc{max-height:900px;margin-top:18px}
-.toggle-hint{color:var(--dim);font-size:.72rem;margin-top:12px;letter-spacing:1px}
-.titem.open .toggle-hint{color:var(--cyan)}
-.tdesc b{color:var(--text);font-weight:500}
+/* ===== NOW ===== */
+.now-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:48px;align-items:start}
+.now-intro{position:sticky;top:112px}
+.rolecard{margin-top:32px;background:var(--ink);color:#fff;border-radius:var(--r);padding:24px;position:relative;overflow:hidden}
+.rolecard::after{content:'';position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:var(--blue);opacity:.5}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#FDBA8C;position:relative;z-index:1}
+.status .dot{background:#FDBA8C}.status .dot::after{border-color:#FDBA8C}
+.rolecard h3{font-size:20px;margin-top:16px;position:relative;z-index:1}
+.rolecard p{color:#E0CDD1;font-size:15px;margin-top:4px;position:relative;z-index:1}
+.focus{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.focus li{background:var(--surface);border-radius:var(--r);padding:32px 24px;box-shadow:var(--shadow);transition:transform .25s}
+.focus li:hover{transform:translateY(-4px)}
+.focus .ic{width:48px;height:48px;border-radius:14px;background:var(--blue-soft);color:var(--blue);display:flex;align-items:center;justify-content:center;margin-bottom:24px}
+.focus .ic svg{width:24px;height:24px}
+.focus h4{font-size:17px;font-weight:700;line-height:1.45}
+.focus p{color:var(--muted);font-size:15px;margin-top:8px;line-height:1.7}
+.focus .tag{display:inline-block;font-size:13px;font-weight:600;color:var(--now);background:var(--now-soft);padding:2px 8px;border-radius:999px;margin-top:12px}
+.empty{padding:48px 24px;color:var(--muted);text-align:center;border:1.5px dashed var(--line);border-radius:var(--r);background:var(--surface)}
 
-.tabs{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:36px}
-.tab{padding:9px 24px;border-radius:999px;border:1px solid var(--stroke);background:var(--glass);color:var(--dim);cursor:pointer;font-size:.85rem;font-family:'Kanit';font-weight:400;transition:.3s}
-.tab.active,.tab:hover{color:#fff;border-color:transparent;background:linear-gradient(90deg,var(--violet),var(--cyan));box-shadow:0 6px 22px rgba(139,92,246,.4)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:26px}
-.pcard{background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--stroke);border-radius:24px;overflow:hidden;
-  transition:transform .18s ease,border-color .3s,box-shadow .3s;transform-style:preserve-3d;display:flex;flex-direction:column;position:relative}
-.pcard:hover{border-color:rgba(34,211,238,.45);box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 30px rgba(139,92,246,.15)}
-.pimg{height:200px;overflow:hidden;cursor:zoom-in;position:relative}
-.pimg img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .6s ease}
-.pcard:hover .pimg img{transform:scale(1.08)}
-.imgcount{position:absolute;bottom:10px;right:12px;background:rgba(5,8,15,.75);backdrop-filter:blur(8px);padding:4px 12px;border-radius:999px;font-size:.7rem;color:var(--cyan);border:1px solid rgba(34,211,238,.3)}
-.pbody{padding:22px 24px 24px;display:flex;flex-direction:column;flex:1}
-.ptype{font-size:.66rem;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);margin-bottom:8px;font-weight:400}
-.pcard h3{font-size:1rem;line-height:1.5;margin-bottom:12px;font-weight:500}
-.pteaser{color:var(--dim);font-size:.83rem;line-height:1.7;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:1}
-.pfoot{display:flex;gap:12px;margin-top:18px}
-.mini{flex:1;text-align:center;padding:10px;border-radius:12px;font-size:.8rem;font-weight:400;cursor:pointer;transition:.3s;text-decoration:none}
-.mini.detail{background:rgba(139,92,246,.15);color:#C4B5FD;border:1px solid rgba(139,92,246,.4)}
-.mini.detail:hover{background:var(--violet);color:#fff}
-.mini.live{background:rgba(34,211,238,.1);color:var(--cyan);border:1px solid rgba(34,211,238,.35)}
-.mini.live:hover{background:var(--cyan);color:#062028}
+/* ===== experience ===== */
+#exp{background:var(--surface)}
+.ledger{display:grid;gap:16px}
+.lrow{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);position:relative;transition:border-color .2s,box-shadow .2s}
+.lrow.open{border-color:transparent;box-shadow:var(--shadow);background:var(--bg)}
+.lhead{width:100%;display:grid;grid-template-columns:180px 1fr 44px;gap:24px;align-items:center;padding:24px 32px;background:none;border:0;text-align:left;cursor:pointer;border-radius:var(--r)}
+.lhead .yr{font-size:13px;font-weight:600;color:var(--blue);background:var(--blue-soft);padding:4px 12px;border-radius:999px;width:max-content;text-transform:uppercase}
+.lhead .co{font-size:20px;font-weight:700;line-height:1.35}
+.lhead .ro{display:block;color:var(--muted);font-size:15px;margin-top:4px}
+.lhead .cur{display:inline-block;vertical-align:middle;margin-left:8px;font-size:13px;font-weight:600;color:var(--now);background:var(--now-soft);padding:2px 8px;border-radius:999px}
+.chev{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--surface);border:1px solid var(--line);transition:transform .25s,background .2s}
+.chev svg{width:16px;height:16px}
+.lrow.open .chev{transform:rotate(45deg);background:var(--ink);color:#fff;border-color:var(--ink)}
+.lbody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.lrow.open .lbody{grid-template-rows:1fr}
+.lbody>div{overflow:hidden}
+.lbody ul{list-style:none;padding:0 32px 32px 236px;display:grid;gap:16px}
+.lbody li{font-size:15px;color:var(--ink-2);line-height:1.75;max-width:760px;padding-left:24px;position:relative}
+.lbody li::before{content:'';position:absolute;left:0;top:.7em;width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.lbody li b{display:block;color:var(--ink);font-weight:700}
 
-.contact-card{background:var(--glass);backdrop-filter:blur(18px);border:1px solid var(--stroke);border-radius:28px;padding:56px 6%;display:flex;gap:44px;flex-wrap:wrap;align-items:center;justify-content:space-between;position:relative}
-.contact-card h2{font-size:clamp(1.8rem,3.6vw,2.5rem);line-height:1.35}
-.clinks{display:flex;flex-direction:column;gap:16px;min-width:290px}
-.clink{display:flex;align-items:center;gap:16px;padding:14px 22px;border-radius:16px;border:1px solid var(--stroke);background:rgba(255,255,255,.03);
-  color:var(--text);text-decoration:none;transition:.3s;font-size:.9rem}
-.clink:hover{border-color:var(--cyan);transform:translateX(6px);box-shadow:0 0 20px rgba(34,211,238,.2)}
-.clink .ico{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(139,92,246,.3),rgba(34,211,238,.25));font-size:1rem}
-.clink small{display:block;color:var(--dim);font-size:.65rem;letter-spacing:2px;text-transform:uppercase}
-footer{text-align:center;color:var(--dim);font-size:.7rem;letter-spacing:2px;padding:34px 0;border-top:1px solid var(--stroke)}
+/* ===== works ===== */
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filter{min-height:44px;padding:0 20px;border:1px solid var(--line);background:var(--surface);border-radius:999px;cursor:pointer;font-size:15px;font-weight:500;color:var(--ink-2);display:inline-flex;align-items:center;gap:8px}
+.filter .c{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.filter:hover{border-color:var(--ink);color:var(--ink)}
+.filter[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.filter[aria-pressed="true"] .c{color:#D2C2C5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:32px;margin-top:32px}
+.work{display:flex;flex-direction:column;position:relative;background:var(--surface);border-radius:var(--r);padding:12px 12px 24px;box-shadow:var(--shadow);transition:transform .25s}
+.work:hover{transform:translateY(-4px)}
+.work .shot{aspect-ratio:16/10;background:var(--soft);border:0;border-radius:var(--r-s);overflow:hidden;padding:0;cursor:zoom-in;display:block;width:100%}
+.work .shot img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .5s ease}
+.work:hover .shot img{transform:scale(1.04)}
+.work .shot .noimg{display:flex;height:100%;align-items:center;justify-content:center;color:var(--muted);font-size:13px}
+.work .in{padding:0 12px;display:flex;flex-direction:column;flex:1}
+.work .meta{display:flex;justify-content:space-between;gap:16px;margin-top:16px}
+.chip{font-size:13px;font-weight:600;color:var(--blue);background:var(--blue-soft);padding:2px 12px;border-radius:999px}
+.work .meta .n{font-size:13px;color:var(--muted)}
+.work h3{font-size:17px;font-weight:700;line-height:1.5;margin-top:12px}
+.work p{color:var(--muted);font-size:15px;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:1}
+.work .acts{display:flex;gap:8px;margin-top:16px}
+.link{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;text-decoration:none;color:var(--blue);background:none;border:0;cursor:pointer;min-height:44px;padding:0 4px}
+.link:hover{color:var(--blue-d);text-decoration:underline;text-underline-offset:4px}
+.link svg{width:14px;height:14px}
 
-.overlay{position:fixed;inset:0;background:rgba(5,8,15,.82);backdrop-filter:blur(10px);z-index:200;display:none;align-items:center;justify-content:center;padding:4%}
-.overlay.show{display:flex;animation:fade .25s}
+/* ===== skills ===== */
+.skills{display:flex;flex-wrap:wrap;gap:12px}
+.skill{font-size:15px;font-weight:500;padding:8px 16px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+
+/* ===== contact (แถบน้ำเงิน) ===== */
+#contact{background:var(--blue);color:#fff;padding-bottom:64px;position:relative;overflow:hidden}
+#contact .wrap.rel{position:relative;z-index:1}
+/* เส้นข้อมูลไหล: เส้นโค้งบาง ๆ มีจุดแสงสีทองวิ่งไปตามเส้น */
+.flow{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.flow .ln{fill:none;stroke:rgba(255,255,255,.12);stroke-width:1.2}
+.flow .pl{fill:none;stroke:#F6C76B;stroke-width:2;stroke-linecap:round;stroke-dasharray:70 1400;animation:flow 9s linear infinite;opacity:.85;filter:drop-shadow(0 0 6px rgba(246,199,107,.8))}
+.flow .pl:nth-of-type(2n){stroke:#fff;opacity:.55;animation-duration:12s}
+.flow .nd{fill:#F6C76B;opacity:.9;animation:blink 3.2s ease-in-out infinite}
+@keyframes flow{from{stroke-dashoffset:1470}to{stroke-dashoffset:0}}
+@keyframes blink{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.flow .pl,.flow .nd{animation:none}.flow .pl{opacity:0}}
+#contact .kicker{color:#FFC9D2}
+#contact h2{font-size:clamp(32px,4.4vw,52px);line-height:1.2}
+.clinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;position:relative}
+.clink{display:block;padding:24px;text-decoration:none;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:var(--r);text-align:left;cursor:pointer;font-size:17px;font-weight:600;transition:background .2s}
+.clink:hover{background:rgba(255,255,255,.18)}
+.clink small{display:block;font-size:13px;font-weight:500;color:#FFD9DF;margin-bottom:8px}
+footer{background:var(--blue);color:#FFD9DF;font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:24px;padding-bottom:32px;border-top:1px solid rgba(255,255,255,.22)}
+
+/* ===== modal ===== */
+.overlay{position:fixed;inset:0;background:rgba(15,18,34,.55);z-index:200;display:none;align-items:center;justify-content:center;padding:24px}
+.overlay.show{display:flex;animation:fade .2s}
 @keyframes fade{from{opacity:0}}
-.modal{background:rgba(18,24,40,.95);border:1px solid var(--stroke);border-radius:26px;max-width:820px;width:100%;max-height:88vh;overflow-y:auto;padding:38px 40px;position:relative;animation:up .35s}
-@keyframes up{from{transform:translateY(30px);opacity:0}}
-.modal h3{font-size:1.25rem;margin-bottom:4px}
-.modal-body{color:var(--dim);font-size:.88rem;line-height:1.95}
-.modal-body h4{color:var(--text);font-size:.98rem;font-weight:500;margin:20px 0 8px}
-.modal-body li{margin:6px 0 6px 18px}
-.close{position:absolute;top:16px;right:20px;background:none;border:none;color:var(--dim);font-size:1.6rem;cursor:pointer;transition:.3s;z-index:5}
-.close:hover{color:var(--cyan);transform:rotate(90deg)}
-#lightbox img{max-width:94vw;max-height:90vh;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
-.gallery-main{width:100%;border-radius:14px;margin-bottom:12px;cursor:zoom-in}
-.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
-.thumbs img{width:76px;height:56px;object-fit:cover;border-radius:10px;cursor:pointer;border:2px solid transparent;opacity:.6;transition:.3s}
-.thumbs img.on,.thumbs img:hover{opacity:1;border-color:var(--cyan)}
+.modal{background:var(--surface);border-radius:var(--r);max-width:860px;width:100%;max-height:90vh;overflow-y:auto;padding:48px;position:relative}
+.modal h3{font-size:24px;margin:12px 0 24px}
+.modal-body{color:var(--ink-2);font-size:15px;line-height:1.8}
+.modal-body h4{color:var(--ink);font-size:17px;font-weight:700;margin:24px 0 8px}
+.modal-body li{margin:4px 0 4px 24px}
+.modal-body p{margin:8px 0}
+.close{position:sticky;top:0;float:right;margin:-32px -32px 0 0;width:44px;height:44px;border:0;border-radius:50%;background:var(--bg);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:5}
+.close:hover{background:var(--ink);color:#fff}
+.close svg{width:16px;height:16px}
+#lightbox{cursor:zoom-out}
+#lightbox img{max-width:94vw;max-height:90vh;border-radius:var(--r-s)}
+.gallery-main{width:100%;border-radius:var(--r-s);margin-bottom:12px;cursor:zoom-in}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.thumbs button{padding:0;border:2px solid transparent;border-radius:8px;cursor:pointer;opacity:.6;background:none}
+.thumbs button.on,.thumbs button:hover{opacity:1;border-color:var(--blue)}
+.thumbs img{width:80px;height:56px;object-fit:cover;border-radius:6px}
 
+/* ===== admin ===== */
 .admin-only{display:none!important}
 body.admin .admin-only{display:inline-flex!important}
-body.admin .admin-only.block{display:block!important}
-.editbtn{position:absolute;top:12px;right:12px;z-index:5;background:rgba(5,8,15,.75);border:1px solid rgba(74,222,128,.5);color:#4ADE80;
-  border-radius:10px;padding:6px 12px;font-size:.75rem;cursor:pointer;font-family:'Kanit';backdrop-filter:blur(8px);transition:.3s}
-.editbtn:hover{background:#4ADE80;color:#062015}
-.addbtn{border:1px dashed rgba(74,222,128,.6);color:#4ADE80;background:rgba(74,222,128,.06);padding:9px 22px;border-radius:999px;cursor:pointer;font-family:'Kanit';font-size:.85rem;transition:.3s;align-items:center;gap:6px}
-.addbtn:hover{background:rgba(74,222,128,.18)}
+.editbtn{position:absolute;top:12px;right:12px;z-index:5;background:var(--surface);border:1px solid var(--ok);color:var(--ok);border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;min-height:32px;align-items:center}
+.editbtn:hover{background:var(--ok);color:#fff}
+.addbtn{border:1.5px dashed var(--ok);color:var(--ok);background:var(--surface);padding:0 16px;min-height:44px;border-radius:999px;cursor:pointer;font-size:15px;align-items:center;gap:8px;white-space:nowrap}
+.addbtn:hover{background:#E3F2EA}
+.rel{position:relative}
 .form-field{margin-bottom:16px}
-.form-field label{display:block;font-size:.75rem;letter-spacing:1px;color:var(--cyan);margin-bottom:6px;text-transform:uppercase}
-.form-field input,.form-field textarea{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--stroke);border-radius:12px;
-  color:var(--text);padding:11px 14px;font-family:'Kanit';font-weight:300;font-size:.88rem;outline:none;transition:.3s}
-.form-field input:focus,.form-field textarea:focus{border-color:var(--cyan);box-shadow:0 0 14px rgba(34,211,238,.2)}
-.form-field textarea{min-height:110px;resize:vertical;line-height:1.7}
-.form-actions{display:flex;gap:12px;margin-top:22px}
+.form-field label{display:block;font-size:13px;color:var(--ink-2);margin-bottom:4px;font-weight:600}
+.form-field input,.form-field textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-s);color:var(--ink);padding:12px;font:inherit;font-size:15px}
+.form-field input:focus,.form-field textarea:focus{outline:2px solid var(--blue);outline-offset:0;border-color:var(--blue)}
+.form-field textarea{min-height:120px;resize:vertical;line-height:1.7}
+.form-actions{display:flex;gap:12px;margin-top:24px}
 .saving{opacity:.5;pointer-events:none}
-.admin-list{display:flex;flex-direction:column;gap:10px}
-.admin-list .item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border:1px solid var(--stroke);border-radius:12px;background:rgba(255,255,255,.03);font-size:.85rem}
-.pinrow{display:flex;gap:10px}
+.admin-list{display:flex;flex-direction:column;gap:8px}
+.admin-list .item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--line);border-radius:var(--r-s);font-size:15px}
+.pinrow{display:flex;gap:8px}
 .pinrow input{flex:1}
+.hint{color:var(--muted);font-size:13px;margin-top:16px;line-height:1.6}
+code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--bg);padding:2px 6px;border-radius:4px}
 
-.reveal{opacity:0;transform:translateY(36px);transition:opacity .7s ease,transform .7s ease}
+/* ===== สถานะผลงาน + หน้า case study ===== */
+.st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.st .sd{width:6px;height:6px;border-radius:50%;background:currentColor}
+.st-live{color:var(--ok);background:#E3F2EA}
+.st-wip{color:var(--ink-2);background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+.work.teaser .shot{cursor:default}
+.work.teaser .shot img{transform:none!important}
+.work.teaser .soon{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;letter-spacing:.02em;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.work.teaser p.soon-note{color:var(--muted);font-size:14px}
+.st-pilot,.st-testing{color:var(--now);background:var(--now-soft)}
+.st-mockup{color:#4B5574;background:#ECEEF4}
+.st.on-shot{position:absolute;top:24px;left:24px;z-index:2;box-shadow:0 2px 8px rgba(15,18,34,.12)}
+.work .shot.contain{background:linear-gradient(160deg,#4A1420,#22090F)}
+.work .shot.contain img{object-fit:contain;object-position:center;padding:12px}
+.cs-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.cs-top .n,.cs-sec h4 .n{font-size:13px;color:var(--muted);font-weight:500}
+.cs-lead{font-size:17px;color:var(--ink-2);line-height:1.7;margin-top:-8px;max-width:680px}
+.cs-client{font-size:13px;color:var(--muted);margin-top:8px}
+.cs-hero{display:block;width:100%;margin-top:24px;border:0;padding:0;border-radius:var(--r-s);overflow:hidden;cursor:zoom-in;background:var(--soft)}
+.cs-hero.contain{background:linear-gradient(160deg,#4A1420,#22090F);padding:16px}
+.cs-hero img{width:100%;max-height:440px;object-fit:contain}
+.cs-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:24px}
+.cs-nums div{background:var(--blue-soft);border-radius:var(--r-s);padding:16px}
+.cs-nums b{display:block;font-size:24px;color:var(--blue);line-height:1.2}
+.cs-nums span{font-size:13px;color:var(--ink-2);line-height:1.5}
+.cs-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.cs-sec{margin-top:32px;padding:0}
+.cs-sec h4{font-size:17px;font-weight:700;margin-bottom:12px}
+.cs-list{list-style:none;display:grid;gap:8px}
+.cs-list li{position:relative;padding-left:20px;font-size:15px;color:var(--ink-2);line-height:1.7}
+.cs-list li::before{content:'';position:absolute;left:0;top:.65em;width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.cs-note{margin-top:24px;font-size:13px;color:var(--ink-2);background:var(--bg);border:1px solid var(--line);border-radius:var(--r-s);padding:12px 16px;line-height:1.6}
+.cs-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.cs-gal figure{margin:0}
+.cs-gal button{display:block;width:100%;aspect-ratio:4/3;border:1px solid var(--line);border-radius:var(--r-s);overflow:hidden;padding:0;cursor:zoom-in;background:var(--bg)}
+.cs-gal img{width:100%;height:100%;object-fit:cover;object-position:top}
+.cs-gal figure.tall img{object-fit:contain;object-position:center}
+.cs-gal figcaption{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5}
+.cs-tldr{margin-top:20px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-s);padding:16px 20px}
+.cs-tldr>p{font-size:15px;color:var(--ink);line-height:1.7}
+.cs-tldr>p b{color:var(--blue)}
+.cs-gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 24px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.cs-gloss div{font-size:13px;line-height:1.6;color:var(--ink-2)}
+.cs-gloss dt{font-weight:700;color:var(--ink)}
+.cs-gloss dd{margin:0}
+.cs-steps{list-style:none;counter-reset:st;display:grid;gap:12px}
+.cs-steps li{counter-increment:st;display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start}
+.cs-steps li::before{content:counter(st);width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+.cs-steps b{display:block;font-size:15px;color:var(--ink);line-height:1.5}
+.cs-steps span{font-size:14px;color:var(--ink-2);line-height:1.6}
+.cs-cmp-intro{font-size:14px;color:var(--ink-2);line-height:1.6;margin:-4px 0 16px}
+.cs-cmp{display:grid;gap:16px}
+.cs-cmp .row{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-s);padding:14px 16px}
+.cs-cmp .hd{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.cs-cmp .hd b{font-size:15px;color:var(--ink);line-height:1.5}
+.cs-cmp .hd small{display:block;font-size:13px;color:var(--muted);font-weight:400;line-height:1.5}
+.cs-cmp .verdict{font-size:13px;font-weight:700;color:var(--ok);background:#E7F5EE;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.cs-cmp .bar{display:grid;grid-template-columns:52px 1fr 40px;gap:10px;align-items:center;margin-top:8px;font-size:13px;color:var(--muted)}
+.cs-cmp .track{height:10px;background:var(--bg);border-radius:999px;overflow:hidden}
+.cs-cmp .fill{height:100%;border-radius:999px;background:#A9B3C7}
+.cs-cmp .bar.r2 .fill{background:var(--blue)}
+.cs-cmp .bar .v{font-weight:700;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.cs-find{list-style:none;display:grid;gap:0;border:1px solid var(--line);border-radius:var(--r-s);overflow:hidden}
+.cs-find li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:12px 16px;border-top:1px solid var(--line);background:var(--surface)}
+.cs-find li:first-child{border-top:0}
+.cs-find .tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap;margin-top:2px}
+.cs-find .tag.high{background:var(--now-soft);color:var(--now)}
+.cs-find .tag.mid{background:#FFF4D6;color:#8A5A00}
+.cs-find .tag.ok{background:#E7F5EE;color:var(--ok)}
+.cs-find p{font-size:14px;color:var(--ink);line-height:1.6}
+.cs-find small{display:block;font-size:13px;color:var(--muted);line-height:1.5}
+@media(max-width:640px){.cs-cols{grid-template-columns:1fr}.cs-gal{grid-template-columns:1fr 1fr}}
+
+/* ===== reveal ===== */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease}
 .reveal.in{opacity:1;transform:none}
 
+/* ===== responsive ===== */
+@media(max-width:1000px){
+  .hbar{grid-template-columns:1fr auto}
+  .hnav{display:none}
+  .hero-grid,.now-grid{grid-template-columns:1fr;gap:48px}
+  .now-intro{position:static}
+  .visual{max-width:480px}
+  .band-grid{grid-template-columns:1fr}
+  .lhead{grid-template-columns:1fr 44px;gap:12px 16px;padding:24px}
+  .lhead .yr{grid-column:1/-1}
+  .lbody ul{padding:0 24px 24px}
+  h2{font-size:32px}
+}
 @media(max-width:640px){
-  nav{padding:10px 16px}.nav-r a{display:none}
-  #hero{padding-top:110px}
-  .c1{right:-8px}.c2{left:-12px}
-  .modal{padding:26px 20px}
+  .wrap{padding:0 20px}
+  #hero{padding:24px 0 64px}
+  section{padding:64px 0}
+  .visual{padding:16px 0 32px 0}
+  .f-now{left:-4px;bottom:24px;max-width:240px}
+  .f-count{right:-4px;top:24px}
+  .band{padding:40px 0}
+  .feat{padding:24px;border-radius:20px}
+  .feat .big .to{font-size:56px}.feat .big .from{font-size:32px}
+  .feat .save{margin-left:0}
+  .stat{padding:20px}.stat .v{font-size:36px}
+  .focus{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr}
+  .modal{padding:32px 20px}
+  .close{margin:-16px -4px 0 0}
+  .lhead .co{font-size:17px}
+  #contactBtn{display:none}
 }
 </style>
 </head>
 <body>
-<div id="loader">
-  <div class="spin"></div>
-  <p>LOADING PORTFOLIO...</p>
-  <div id="loadErr">โหลดข้อมูลไม่สำเร็จ 😢<br>
-    <button class="btn btn-p" style="margin-top:14px" onclick="location.reload()">ลองใหม่</button>
+<div id="loader" role="status" aria-live="polite">
+  <div class="spin" aria-hidden="true"></div>
+  <p id="loadMsg">กำลังโหลดข้อมูลพอร์ตโฟลิโอ</p>
+  <div id="loadErr">โหลดข้อมูลไม่สำเร็จ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่<br>
+    <button class="btn btn-p" onclick="location.reload()">ลองใหม่</button>
   </div>
 </div>
 
-<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
-
-<nav>
-  <span class="brand">NALTIKAN.P</span>
-  <div class="nav-r">
-    <a href="#exp">Experience</a>
-    <a href="#work">Portfolio</a>
-    <a href="#contact">Contact</a>
-    <button class="lang" id="langBtn" onclick="toggleLang()">EN</button>
-    <button class="lockbtn" id="lockBtn" onclick="adminEntry()" title="Admin">🔒</button>
+<header>
+  <div class="wrap hbar">
+    <a class="brand" href="#hero" aria-label="Naltikan — กลับด้านบน">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 26C3 14 9 6 16 6s13 8 13 20h-7c0-7-2.7-12-6-12s-6 5-6 12z" fill="#C41E3A"/></svg>
+      Naltikan.
+    </a>
+    <nav class="hnav" aria-label="เมนูหลัก">
+      <a href="#now" id="navNow">งานปัจจุบัน</a>
+      <a href="#exp" id="navExp">ประสบการณ์</a>
+      <a href="#work" id="navWork">ผลงาน</a>
+      <a href="#skills" id="navSkills">ทักษะ</a>
+    </nav>
+    <div class="hright">
+      <button class="iconbtn" id="langBtn" onclick="toggleLang()" aria-label="Switch to English">EN</button>
+      <button class="iconbtn" id="lockBtn" onclick="adminEntry()" aria-label="โหมดผู้ดูแล">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="1.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>
+      </button>
+      <a class="btn btn-p btn-sm" href="#contact" id="contactBtn"></a>
+    </div>
   </div>
-</nav>
+</header>
 
 <main>
 <section id="hero">
-  <div class="hero-l">
-    <span class="eyebrow" id="heroTag">Audit-Ready System Design</span>
-    <h1><span class="grad" id="typing"></span><span class="caret"></span></h1>
-    <p class="hero-desc" id="heroDesc"></p>
-    <div class="cta">
-      <a class="btn btn-p" href="#exp" id="btnJourney"></a>
-      <a class="btn btn-g" href="#work" id="btnWork"></a>
-    </div>
-    <div class="stats" id="stats"></div>
-  </div>
-  <div class="hero-r">
-    <div class="avatar-wrap">
-      <div class="ring"></div><div class="ring ring2"></div>
-      <div class="avatar" id="avatar">N.P</div>
-      <div class="chip c1">⚡ Full-Stack Builder</div>
-      <div class="chip c2">🔍 Audit-First Mindset</div>
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-kicker" id="heroTag"></div>
+        <h1 id="heroTitle"></h1>
+        <div class="hero-desc" id="heroDesc"></div>
+        <div class="cta">
+          <a class="btn btn-p" href="#work" id="btnWork"></a>
+          <a class="btn btn-g" href="#now" id="btnNow"></a>
+        </div>
+      </div>
+      <div class="visual">
+        <svg class="doodle d1" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M28 4v12M10 12l8 8M4 30h12M46 12l-8 8"/></svg>
+        <div class="photo show" id="avatar"></div>
+        <svg class="doodle d2" viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 6" aria-hidden="true"><path d="M4 8c20 40 60 48 108 30"/></svg>
+        <a class="float f-now" href="#now" id="nowTag"></a>
+        <div class="float f-count" id="countTag"></div>
+      </div>
     </div>
   </div>
 </section>
 
-<div class="marquee reveal"><div class="track" id="skillTrack"></div></div>
+<div class="band">
+  <div class="wrap"><div class="band-grid"><div class="feat" id="statFeat"></div><div class="stats" id="stats"></div></div></div>
+</div>
+
+<section id="now">
+  <div class="wrap">
+    <div class="now-grid">
+      <div class="now-intro reveal">
+        <div class="kicker" id="nowKicker"></div>
+        <h2 id="nowTitle"></h2>
+        <p class="sec-sub" id="nowSub"></p>
+        <div id="roleCard"></div>
+        <button class="addbtn admin-only" style="margin-top:16px" onclick="openContentForm('nowFocus',!CONTENT.nowFocus)">แก้ไขงานปัจจุบัน</button>
+      </div>
+      <div id="nowBody" class="reveal"></div>
+    </div>
+  </div>
+</section>
 
 <section id="exp">
-  <div class="sec-head reveal">
-    <div>
-      <div class="sec-tag">Career Path</div>
-      <h2 id="expTitle"></h2>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="kicker" id="expKicker"></div><h2 id="expTitle"></h2></div>
+      <button class="addbtn admin-only" onclick="openExpForm(null)">+ เพิ่มประสบการณ์</button>
     </div>
-    <button class="addbtn admin-only" onclick="openExpForm(null)">＋ เพิ่มประสบการณ์</button>
+    <div class="ledger" id="timeline"></div>
   </div>
-  <div class="timeline" id="timeline"></div>
 </section>
 
 <section id="work">
-  <div class="sec-head reveal">
-    <div>
-      <div class="sec-tag">Selected Works</div>
-      <h2 id="workTitle"></h2>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="kicker" id="workKicker"></div><h2 id="workTitle"></h2><p class="sec-sub" id="workSub"></p></div>
+      <button class="addbtn admin-only" onclick="openProjForm(null)">+ เพิ่มผลงาน</button>
     </div>
-    <button class="addbtn admin-only" onclick="openProjForm(null)">＋ เพิ่มผลงาน</button>
+    <div class="filters" id="tabs" role="group" aria-label="กรองผลงาน"></div>
+    <div class="grid" id="grid"></div>
   </div>
-  <div class="tabs reveal" id="tabs"></div>
-  <div class="grid" id="grid"></div>
+</section>
+
+<section id="skills" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal" style="margin-bottom:24px">
+      <div><div class="kicker" id="skillKicker"></div><h2 id="skillTitle" style="font-size:32px"></h2></div>
+    </div>
+    <div class="skills reveal" id="skillTrack"></div>
+  </div>
 </section>
 
 <section id="contact">
-  <div class="contact-card reveal">
-    <button class="editbtn admin-only" onclick="openContentEditor()">✏️ แก้ไขเนื้อหา</button>
-    <h2 id="contactHead"></h2>
+  <svg class="flow" viewBox="0 0 1440 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="ln" d="M -40 120 C 360 -20, 760 240, 1480 60"/><path class="ln" d="M -40 190 C 360 62, 760 290, 1480 148"/><path class="ln" d="M -40 260 C 360 144, 760 340, 1480 236"/><path class="ln" d="M -40 330 C 360 226, 760 390, 1480 324"/><path class="ln" d="M -40 400 C 360 308, 760 440, 1480 412"/><path class="ln" d="M -40 470 C 360 390, 760 490, 1480 500"/><path class="ln" d="M -40 540 C 360 472, 760 540, 1480 588"/><path class="pl" d="M -40 120 C 360 -20, 760 240, 1480 60" pathLength="1470" style="animation-delay:-0s"/><path class="pl" d="M -40 190 C 360 62, 760 290, 1480 148" pathLength="1470" style="animation-delay:-2.21s"/><path class="pl" d="M -40 260 C 360 144, 760 340, 1480 236" pathLength="1470" style="animation-delay:-4.42s"/><path class="pl" d="M -40 330 C 360 226, 760 390, 1480 324" pathLength="1470" style="animation-delay:-1.19s"/><path class="pl" d="M -40 400 C 360 308, 760 440, 1480 412" pathLength="1470" style="animation-delay:-5.779999999999999s"/><path class="pl" d="M -40 470 C 360 390, 760 490, 1480 500" pathLength="1470" style="animation-delay:-3.23s"/><path class="pl" d="M -40 540 C 360 472, 760 540, 1480 588" pathLength="1470" style="animation-delay:-7.819999999999999s"/><circle class="nd" cx="1080" cy="214" r="3" style="animation-delay:0s"/><circle class="nd" cx="1240" cy="330" r="3" style="animation-delay:0.6s"/><circle class="nd" cx="930" cy="420" r="3" style="animation-delay:1.2s"/><circle class="nd" cx="1320" cy="470" r="3" style="animation-delay:1.7999999999999998s"/><circle class="nd" cx="1150" cy="560" r="3" style="animation-delay:2.4s"/></svg>
+  <div class="wrap rel">
+    <button class="editbtn admin-only" onclick="openContentEditor()">แก้ไขเนื้อหา</button>
+    <div class="sec-head">
+      <div><div class="kicker" id="contactKicker"></div><h2 id="contactHead"></h2></div>
+    </div>
     <div class="clinks" id="clinks"></div>
   </div>
 </section>
-
-<footer>© 2026 NALTIKAN PHANLUKFAK | PROFESSIONAL PORTFOLIO</footer>
 </main>
+<footer><div class="wrap"><span>© 2026 Naltikan Phanlukfak</span></div></footer>
 
 <div class="overlay" id="modalOv" onclick="if(event.target===this)closeModal()">
-  <div class="modal" id="modalBox">
-    <button class="close" onclick="closeModal()">×</button>
+  <div class="modal" id="modalBox" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="close" onclick="closeModal()" aria-label="ปิด"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div id="modalContent"></div>
   </div>
 </div>
-<div class="overlay" id="lightbox" onclick="this.classList.remove('show')"><img id="lbImg" src="" alt=""></div>
+<div class="overlay" id="lightbox" onclick="this.classList.remove('show')" role="dialog" aria-label="ภาพขยาย"><img id="lbImg" src="" alt=""></div>
 
+<script src="works.js"></script>
+<script src="profile.js"></script>
 <script>
 /* ==========================================================
    ★ ตั้งค่าตรงนี้ที่เดียว: URL ของ Apps Script Web App (/exec)
    ========================================================== */
 const API_URL='https://script.google.com/macros/s/AKfycbweKZz9uBcB_txYFZv7vDkFM2oYh3jB2UfAo3kWPeyUiUM86WcuYp36LFp_r7PEQW9y/exec';
+/* เบอร์โทรที่แสดงบนเว็บ (ตั้งตายตัว ไม่ดึงจาก Sheet) — ปล่อยว่าง '' ถ้าอยากให้กลับไปใช้ค่า contactPhone ใน Sheet */
+const PHONE_OVERRIDE='063-115-2555';
 
 let RAW={content:[],experience:[],projects:[]};
 let CONTENT={},EXPERIENCE=[],PROJECTS=[];
-let LANG='th',FILTER='__ALL__',PIN=null;
+let LANG='th',FILTER='__ALL__',PIN=null,LAST_FOCUS=null;
 
 const $=q=>document.querySelector(q);
-const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const C=(k,fb)=>{const c=CONTENT[k];return c?(c[LANG]||c.th||fb||''):(fb||'')};
+const L=(th,en)=>LANG==='th'?th:en;
+const pick=(o,a,b)=>LANG==='th'?(o[a]||o[b]||''):(o[b]||o[a]||'');
+
+const SV=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICON={
+  ext:SV('<path d="M7 17L17 7M9 7h8v8"/>'),
+  arrow:SV('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+  plus:SV('<path d="M12 5v14M5 12h14"/>'),
+  layers:SV('<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>'),
+  /* ไอคอนวนใช้ในการ์ดงานปัจจุบัน */
+  focus:[
+    SV('<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>'),
+    SV('<path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/>'),
+    SV('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+    SV('<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H14a4 4 0 0 1 4 4v5.5M6 8.5V18"/>'),
+    SV('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+    SV('<path d="M4 4h16v12H4zM8 20h8M12 16v4"/>')
+  ]
+};
 
 const UI={
- btnJourney:{th:'ดูประวัติการทำงาน',en:'View My Journey'},btnWork:{th:'ดูผลงาน',en:'Explore Works'},
- expTitle:{th:'ประสบการณ์<span class="grad">การทำงาน</span>',en:'Professional <span class="grad">Experience</span>'},
- workTitle:{th:'ผลงาน<span class="grad">ที่ผ่านมา</span>',en:'Selected <span class="grad">Works</span>'},
- contactHead:{th:'พร้อมสร้างสิ่งที่<br><span class="grad">มีความหมาย</span> ไปด้วยกันไหม?',en:'Ready to build<br><span class="grad">something meaningful</span>?'},
- hint:{th:'▾ คลิกเพื่อดูรายละเอียด',en:'▾ Click to expand'},
- detail:{th:'ดูรายละเอียด',en:'Details'},live:{th:'เปิดเว็บจริง ↗',en:'Live Demo ↗'},all:{th:'ทั้งหมด',en:'All'}
+ kicker:{th:['Sales & Operations','Audit & Risk','System Builder'],en:['Sales & Operations','Audit & Risk','System Builder']},
+ btnWork:{th:'ดูผลงาน',en:'See the work'},btnNow:{th:'งานปัจจุบัน',en:'What I do now'},contactBtn:{th:'ติดต่อ',en:'Contact'},
+ nowKicker:{th:'ตอนนี้กำลังทำ',en:'Right now'},
+ nowTitle:{th:'งานปัจจุบัน',en:'What I’m doing now'},
+ nowSub:{th:'สิ่งที่กำลังรับผิดชอบและกำลังสร้างอยู่ในตำแหน่งปัจจุบัน',en:'What I own and am building in my current role.'},
+ expKicker:{th:'เส้นทางการทำงาน',en:'Career path'},expTitle:{th:'ประสบการณ์การทำงาน',en:'Experience'},
+ workKicker:{th:'ผลงานที่ผ่านมา',en:'Selected work'},workTitle:{th:'ระบบที่ใช้งานจริง',en:'Systems in production'},
+ workSub:{th:'ออกแบบและสร้างเองตั้งแต่ต้นจนจบ กดดูรายละเอียดเพื่ออ่านขั้นตอนการทำงานของแต่ละระบบ',en:'Designed and built end to end. Open a project to read how it works.'},
+ skillKicker:{th:'ทักษะ',en:'Skills'},skillTitle:{th:'เครื่องมือและความถนัด',en:'Tools & strengths'},
+ contactKicker:{th:'ติดต่อ',en:'Contact'},
+ contactHead:{th:'มีงานด้านระบบหรือข้อมูล<br>อยากคุยกันไหม?',en:'Have a systems or data<br>problem to talk through?'},
+ detail:{th:'ดูรายละเอียด',en:'Details'},live:{th:'เปิดระบบจริง',en:'Open live'},all:{th:'ทั้งหมด',en:'All'},
+ now:{th:'ตำแหน่งปัจจุบัน',en:'Current role'},since:{th:'ตั้งแต่',en:'Since'},current:{th:'ปัจจุบัน',en:'Now'},
+ built:{th:'ระบบที่สร้างและใช้งานจริง',en:'systems built & in use'},
+ noWork:{th:'ยังไม่มีผลงานในหมวดนี้',en:'No work in this category yet.'},
+ noNow:{th:'ยังไม่ได้ระบุงานปัจจุบัน — ผู้ดูแลเพิ่มได้ที่ปุ่ม "แก้ไขงานปัจจุบัน"',en:'No current work listed yet.'},
+ copy:{th:'คลิกเพื่อคัดลอก',en:'click to copy'},copied:{th:'คัดลอกแล้ว',en:'Copied'},
+ foot:{th:'ข้อมูลอัปเดตจาก Google Sheet',en:'Content synced from Google Sheet'}
 };
 const DEFAULT_SKILLS='Google Apps Script,Supabase,Vercel,GitHub,Power BI,Looker Studio,Excel / Pivot,Internal Audit,COSO Framework,ISO 9001,BCP / DRP,Incident Management,Risk Reduction,Workflow Design,Process Improvement,LINE Messaging API';
-const DEFAULT_STATS='3+|Years of Exp.,24h|SLA Recovery,100%|Audit Accuracy';
+/* แถบตัวเลขสีน้ำเงิน — ดึงจากรายละเอียดประสบการณ์จริง แก้ได้ที่ key "stats"
+   รูปแบบ: ตัวเลข|หน่วย|คำอธิบาย คั่นแต่ละรายการด้วย ;   ({projects} = จำนวนผลงานอัตโนมัติ) */
+const DEFAULT_STATS={
+ th:'{projects}||ระบบที่สร้างและใช้งานจริง;24|ชม.|กู้ระบบ IoT คืนได้ (SLA กำหนด 3 วัน);22|สาขา|ตรวจนับสต็อกครบ 100%;23|โครงการ|ตรวจเอกสารทุนด้วย Audit Program ที่สร้างเอง',
+ en:'{projects}||systems built and in use;24|hrs|IoT incident recovery (SLA: 3 days);22|branches|stock counts at 100% coverage;23|projects|grant files audited with my own audit program'
+};
 
 /* ============ API ============ */
 async function apiGet(){
@@ -327,11 +609,18 @@ async function apiPost(action,payload){
 function applyData(data){
   RAW=data;CONTENT={};
   (RAW.content||[]).forEach(r=>{if(r.Key)CONTENT[String(r.Key).trim()]={th:r.TH||'',en:r.EN||'',_row:r._row}});
-  EXPERIENCE=RAW.experience||[];
-  PROJECTS=(RAW.projects||[]).map(p=>Object.assign({},p,{imgs:String(p.ImageURLs||'').split(/[\s,]+/).filter(Boolean)}));
+  const LP=window.LOCAL_PROFILE||{};
+  Object.entries(LP.content||{}).forEach(([k,v])=>{CONTENT[k]=Object.assign({},CONTENT[k]||{},{th:v.th||'',en:v.en||'',_local:true})});
+  const ov=LP.expOverride||{};
+  const sheetExp=(RAW.experience||[]).map(e=>{const o=ov[cleanCompany(e.Company)]||ov[e.Company];return o?Object.assign({},e,o):e});
+  const localExp=(LP.experience||[]).filter(l=>!sheetExp.some(e=>cleanCompany(e.Company)===l.Company)).map(e=>Object.assign({_local:true},e));
+  EXPERIENCE=localExp.concat(sheetExp);
+  const local=(window.LOCAL_WORKS||[]).map(w=>({local:true,w,
+    Type_TH:w.type.th,Type_EN:w.type.en,Name_TH:w.name.th,Name_EN:w.name.en,Desc_TH:w.tagline.th,Desc_EN:w.tagline.en,Link:w.link||'',
+    imgs:w.imgs.map(i=>i.src),fits:w.imgs.map(i=>i.fit||'')}));
+  PROJECTS=local.concat((RAW.projects||[]).map(p=>Object.assign({},p,{imgs:String(p.ImageURLs||'').split(/[\s,]+/).filter(Boolean).map(driveImg),fits:[]})));
 }
 async function boot(){
-  // แสดงจาก cache ก่อนเพื่อความไว แล้วค่อยอัปเดตของจริง
   try{const cached=localStorage.getItem('portfolioData');
     if(cached){applyData(JSON.parse(cached));renderAll();$('#loader').classList.add('hide')}}catch(e){}
   try{
@@ -341,8 +630,8 @@ async function boot(){
     $('#loader').classList.add('hide');
   }catch(e){
     if(!localStorage.getItem('portfolioData')){
-      document.querySelector('#loader .spin').style.display='none';
-      document.querySelector('#loader p').style.display='none';
+      $('#loader .spin').style.display='none';
+      $('#loadMsg').style.display='none';
       $('#loadErr').style.display='block';
     }
   }
@@ -350,127 +639,251 @@ async function boot(){
 
 /* ============ helpers ============ */
 function fmt(t){
-  let h=String(t||'').replace(/([\u{1F4E2}\u{1F4CA}\u{1F4DD}\u{1F91D}\u{1F5C2}\u{1F6E1}\u{1F6F5}\u{1F50D}\u{2696}\u{1F69B}\u{1F4D1}\u{1F4B0}\u{1F4C4}\u{1F4C2}\u{1F504}\u{23F3}\u{1F5BC}\u{1F5A5}\u{1F916}\u{1F3AF}\u{1F4DE}\u{1F4C9}\u{1F4C8}\u{1F4E6}\u{1F465}]️?\s*\d?\.?)/gu,'\n<h4>$1')
+  let h=esc(t).replace(/([\u{1F4E2}\u{1F4CA}\u{1F4DD}\u{1F91D}\u{1F5C2}\u{1F6E1}\u{1F6F5}\u{1F50D}\u{2696}\u{1F69B}\u{1F4D1}\u{1F4B0}\u{1F4C4}\u{1F4C2}\u{1F504}\u{23F3}\u{1F5BC}\u{1F5A5}\u{1F916}\u{1F3AF}\u{1F4DE}\u{1F4C9}\u{1F4C8}\u{1F4E6}\u{1F465}]️?\s*\d?\.?)/gu,'\n<h4>$1')
     .replace(/(<h4>[^\n]*?)(\s*[•▪])/g,'$1</h4>$2')
     .replace(/\s*[•▪]\s*/g,'\n<li>')
     .replace(/\s-\s(?=[A-Za-zก-๙])/g,'\n<li>');
-  h=h.split('\n').map(x=>{
+  return h.split('\n').map(x=>{
+    x=x.trim();
     if(x.startsWith('<h4>')&&!x.includes('</h4>'))return x+'</h4>';
     if(x.startsWith('<li>'))return x+'</li>';
     return x?'<p>'+x+'</p>':'';
   }).join('');
-  return h;
 }
-function parseStat(s){const m=String(s).match(/^(\d+)(.*)$/);return m?{n:+m[1],suf:m[2]}:{n:0,suf:s}}
+/* แตกรายละเอียดประสบการณ์ ("- หัวข้อ: เนื้อหา") เป็นรายการ {title,text} */
+function bullets(t){
+  return String(t||'').split(/\n\s*[-•▪]\s*|^\s*[-•▪]\s*/).map(s=>s.trim()).filter(Boolean).map(s=>{
+    const m=s.match(/^([^:：]{3,90})[:：]\s*([\s\S]*)$/);
+    return m?{title:m[1].trim(),text:m[2].trim()}:{title:'',text:s};
+  });
+}
+/* ลิงก์ Google Drive แบบ uc?export มักโดนบล็อก — แปลงเป็นลิงก์ thumbnail ที่ฝังในเว็บได้ */
+const imgOf=im=>im?((LANG==='en'&&im.src_en)||im.src):'';
+const driveImg=u=>{const m=String(u||'').match(/drive\.google\.com\/.*(?:[?&]id=|\/d\/)([\w-]{20,})/);return m?`https://drive.google.com/thumbnail?id=${m[1]}&sz=w1000`:u};
+const isCurrent=e=>/now|present|ปัจจุบัน/i.test(String(e.Year||''));
+const yearRange=y=>String(y||'').replace(/\s*[-–]\s*/,' – ');
+const cleanCompany=c=>{c=String(c||'').trim();const h=c.length/2;return (c.length%2===0&&c.slice(0,h)===c.slice(h))?c.slice(0,h):c};
+const SWASH='<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 14C45 5 120 2 197 9"/></svg>';
 
 /* ============ RENDER ============ */
 function renderHero(){
-  $('#heroTag').textContent=C('heroTag','Audit-Ready System Design');
-  $('#heroDesc').textContent=C('heroDesc','');
-  $('#btnJourney').textContent=C('heroBtn',UI.btnJourney[LANG]);
-  $('#btnWork').textContent=UI.btnWork[LANG];
-  const stats=C('stats',DEFAULT_STATS).split(',').map(x=>x.split('|'));
-  $('#stats').innerHTML=stats.map(s=>{const p=parseStat(s[0]);
-    return `<div class="stat"><div class="num"><span data-count="${p.n}">0</span>${esc(p.suf)}</div><div class="lbl">${esc(s[1]||'')}</div></div>`;}).join('');
-  const img=C('profileImage','');
-  if(img){$('#avatar').innerHTML=`<img src="${esc(img)}" onerror="this.parentElement.textContent='N.P'">`;}
-  startTyping(C('heroTitle','Turning Data Into Strategy'));
-  countersDone=false;runCounters();
+  const tag=C('heroTag','');
+  const parts=tag?tag.split(/\s*[|·\/]\s*/):UI.kicker[LANG];
+  $('#heroTag').innerHTML=`<span class="pill">${esc(parts[0])}</span>${esc(parts.slice(1).join(' · '))}`;
+  const title=C('heroTitle','Turning Data Into Strategy').trim();
+  // คำสุดท้ายของหัวข้อ ขีดเส้นใต้แบบลายมือ
+  const w=title.split(' ');
+  $('#heroTitle').innerHTML=w.length>1?esc(w.slice(0,-1).join(' '))+' <span class="swash">'+esc(w[w.length-1])+SWASH+'</span>':esc(title);
+  $('#heroDesc').innerHTML=C('heroDesc','').split(/\n\s*\n/).map(p=>p.replace(/\s+/g,' ').trim()).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('');
+  $('#btnWork').innerHTML=UI.btnWork[LANG]+ICON.arrow;
+  $('#btnNow').textContent=UI.btnNow[LANG];
+  $('#contactBtn').textContent=UI.contactBtn[LANG];
+  renderShowcase();
+  const cur=EXPERIENCE.find(isCurrent);
+  $('#nowTag').innerHTML=cur?`<div class="row"><span class="dot" aria-hidden="true"></span><span class="lbl">${UI.now[LANG]}</span></div>
+    <b>${esc(cur.Role)}</b><small>${esc(cleanCompany(cur.Company))} · ${UI.since[LANG]} ${esc(String(cur.Year).split(/[-–]/)[0].trim())}</small>`:'';
+  $('#nowTag').style.display=cur?'block':'none';
+  $('#countTag').innerHTML=`<span class="ic">${ICON.layers}</span><span><b class="num">${liveCount()}</b><small>${UI.built[LANG]}</small></span>`;
+  $('#countTag').style.display=PROJECTS.length?'flex':'none';
+}
+function renderFeat(){
+  const raw=C('statsFeature','');const el=$('#statFeat');
+  if(!raw){el.style.display='none';return}
+  const [k,a,b,u,d]=raw.split('|');const A=+a,B=+b;const save=A>0?Math.round((A-B)/A*100):0;
+  el.style.display='';
+  el.innerHTML=`<div class="k">${esc(k)}</div>
+    <div class="big" role="img" aria-label="${esc(L('จาก '+a+' '+u+' เหลือ '+b+' '+u,'From '+a+' '+u+' down to '+b+' '+u))}"><span class="from" aria-hidden="true">${esc(a)}</span><span class="arr" aria-hidden="true">→</span><span class="to" aria-hidden="true">${esc(b)}<small>${esc(u)}</small></span>${save>0?`<span class="save">${L('ลดเวลา','saves')} ${save}%</span>`:''}</div>
+    <div class="bars" aria-hidden="true"><div class="row"><span>${L('คนทำเอง','Manual')}</span><div class="tr"><div class="fl" style="--w:100%"></div></div><b>${esc(a)} ${esc(u)}</b></div><div class="row after"><span>${L('ใช้ระบบ','With system')}</span><div class="tr"><div class="fl" style="--w:${A?B/A*100:0}%"></div></div><b>${esc(b)} ${esc(u)}</b></div></div>
+    <p>${esc(d||'')}</p>`;
+  const band=el.closest('.band');
+  if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){band.classList.add('in');io.disconnect()}},{threshold:.3});io.observe(band)}else band.classList.add('in');
+}
+// ภาพหลักในส่วนหัว: หน้าจอผลงานจริง 4 ชิ้นล่าสุดที่มีภาพแนวนอน สลับหน้าทุก 3.5 วินาที
+let SC_T=null;
+function renderShowcase(){
+  const el=$('#avatar');if(!el)return;
+  const pick=PROJECTS.filter(p=>p.local&&!p.w.teaser&&p.w.imgs&&p.w.imgs[0]&&p.w.imgs[0].fit!=='contain').slice(0,4);
+  if(!pick.length){el.classList.remove('show');el.textContent='N.P';return}
+  el.innerHTML=pick.map((p,i)=>`<button class="sc" data-p="${i}" data-i="${PROJECTS.indexOf(p)}" aria-label="${esc(L('ดูผลงาน','View project'))}: ${esc(T(p.w.name))}"><img src="${esc(imgOf(p.w.imgs[0]))}" alt="" ${i?'loading="lazy"':''}></button>`).join('')
+    +`<div class="sc-dots" aria-hidden="true">${pick.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`;
+  const cards=[...el.querySelectorAll('.sc')],dots=[...el.querySelectorAll('.sc-dots i')];let front=0;
+  cards.forEach(c=>c.onclick=()=>{if(c.dataset.p==='0')openProject(+c.dataset.i);else{front=cards.indexOf(c);lay()}});
+  function lay(){cards.forEach((c,i)=>c.dataset.p=(i-front+cards.length)%cards.length);dots.forEach((d,i)=>d.classList.toggle('on',i===front))}
+  clearInterval(SC_T);
+  if(cards.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    SC_T=setInterval(()=>{if(document.hidden||el.matches(':hover'))return;front=(front+1)%cards.length;lay()},3500);
+  }
+}
+function renderStats(){
+  renderFeat();
+  const raw=(C('stats','')||DEFAULT_STATS[LANG]).replace('{projects}',liveCount());
+  const rows=raw.split(raw.includes(';')?';':',').map(x=>x.split('|'));
+  $('#stats').innerHTML=rows.map(s=>{
+    // รองรับทั้ง 3 ช่อง (ตัวเลข|หน่วย|คำอธิบาย) และ 2 ช่องแบบเดิม (ค่า|คำอธิบาย)
+    const [v,u,d]=s.length>=3?s:[s[0],'',s[1]];
+    return `<div class="stat"><div class="v">${esc(v)}${u?`<small>${esc(u)}</small>`:''}</div><div class="d">${esc(d||'')}</div></div>`;}).join('');
+}
+function renderNow(){
+  $('#nowKicker').textContent=UI.nowKicker[LANG];
+  $('#nowTitle').textContent=UI.nowTitle[LANG];
+  $('#nowSub').textContent=UI.nowSub[LANG];
+  const cur=EXPERIENCE.find(isCurrent);
+  // ถ้ามี key "nowFocus" ใช้อันนั้น (แต่ละบรรทัด: หัวข้อ|รายละเอียด|สถานะ) ไม่งั้นดึงจากรายละเอียดตำแหน่งปัจจุบัน
+  const custom=C('nowFocus','').trim();
+  const items=custom?custom.split(/\n+/).map(l=>l.split('|').map(s=>s.trim())).filter(a=>a[0]).map(a=>({title:a[0],text:a[1]||'',tag:a[2]||''}))
+    :(cur?bullets(pick(cur,'Desc_TH','Desc_EN')):[]);
+  $('#roleCard').innerHTML=cur?`<div class="rolecard">
+      <span class="status"><span class="dot" aria-hidden="true"></span>${UI.current[LANG]} · ${esc(yearRange(cur.Year))}</span>
+      <h3>${esc(cur.Role)}</h3><p>${esc(cleanCompany(cur.Company))}</p></div>`:'';
+  $('#nowBody').innerHTML=items.length?`<ol class="focus">${items.map((it,i)=>`
+      <li><div class="ic">${ICON.focus[i%ICON.focus.length]}</div>
+        ${it.title?`<h4>${esc(it.title)}</h4>`:''}
+        ${it.text?`<p>${esc(it.text)}</p>`:''}
+        ${it.tag?`<span class="tag">${esc(it.tag)}</span>`:''}</li>`).join('')}</ol>`
+    :`<p class="empty">${UI.noNow[LANG]}</p>`;
 }
 function renderSkills(){
+  $('#skillKicker').textContent=UI.skillKicker[LANG];
+  $('#skillTitle').textContent=UI.skillTitle[LANG];
   const sk=C('skills',DEFAULT_SKILLS).split(',').map(s=>s.trim()).filter(Boolean);
-  $('#skillTrack').innerHTML=[...sk,...sk].map(s=>`<span class="skill">${esc(s)}</span>`).join('');
+  $('#skillTrack').innerHTML=sk.map(s=>`<span class="skill">${esc(s)}</span>`).join('');
 }
 function renderTimeline(){
-  $('#timeline').innerHTML=EXPERIENCE.map((e,i)=>`
-   <div class="titem reveal ${i===0?'open':''}">
-    <div class="tcard">
-      <button class="editbtn admin-only" onclick="event.stopPropagation();openExpForm(${i})">✏️</button>
-      <div class="trow" onclick="this.closest('.titem').classList.toggle('open')">
-        <div><h3>${esc(e.Company)}</h3><div class="role">${esc(e.Role)}</div></div>
-        <span class="year">${esc(e.Year)}</span>
-      </div>
-      <div class="tdesc">${fmt(LANG==='th'?e.Desc_TH:e.Desc_EN||e.Desc_TH)}</div>
-      <div class="toggle-hint">${UI.hint[LANG]}</div>
-    </div>
-   </div>`).join('');
+  $('#expKicker').textContent=UI.expKicker[LANG];
+  $('#expTitle').textContent=UI.expTitle[LANG];
+  $('#timeline').innerHTML=EXPERIENCE.map((e,i)=>{
+    const b=bullets(pick(e,'Desc_TH','Desc_EN'));
+    return `<div class="lrow ${i===0?'open':''}">
+      ${e._local?'':`<button class="editbtn admin-only" onclick="openExpForm(${i})">แก้ไข</button>`}
+      <button class="lhead" aria-expanded="${i===0}" aria-controls="exp-${i}" onclick="toggleRow(this)">
+        <span class="yr">${esc(yearRange(e.Year))}</span>
+        <span><span class="co">${esc(cleanCompany(e.Company))}</span>${isCurrent(e)?`<span class="cur">${UI.current[LANG]}</span>`:''}
+          <span class="ro">${esc(e.Role)}</span></span>
+        <span class="chev" aria-hidden="true">${ICON.plus}</span>
+      </button>
+      <div class="lbody" id="exp-${i}"><div><ul>${b.map(x=>`<li>${x.title?`<b>${esc(x.title)}</b>`:''}${esc(x.text)}</li>`).join('')}</ul></div></div>
+    </div>`;}).join('');
 }
+function toggleRow(btn){const r=btn.closest('.lrow');const o=r.classList.toggle('open');btn.setAttribute('aria-expanded',o)}
+/* นับเฉพาะระบบที่ใช้งานจริง (ไม่นับ mockup และต้นแบบ) */
+const liveCount=()=>PROJECTS.filter(p=>!p.local||(p.w.status==='live'&&p.w.countAsBuilt!==false)).length;
+const typeOf=p=>pick(p,'Type_TH','Type_EN').trim();
 function renderTabs(){
-  const types=[...new Set(PROJECTS.map(p=>LANG==='th'?(p.Type_TH||p.Type_EN):(p.Type_EN||p.Type_TH)))].filter(Boolean);
-  let html=`<button class="tab ${FILTER==='__ALL__'?'active':''}" onclick="setFilter('__ALL__')">${UI.all[LANG]}</button>`;
-  html+=types.map(t=>`<button class="tab ${FILTER===t?'active':''}" onclick="setFilter('${esc(t)}')">${esc(t)}</button>`).join('');
-  $('#tabs').innerHTML=html;
+  const types=[...new Set(PROJECTS.map(typeOf))].filter(Boolean);
+  const btn=(val,label,n)=>`<button class="filter" aria-pressed="${FILTER===val}" onclick="setFilter(this.dataset.v)" data-v="${esc(val)}">${esc(label)}<span class="c">${n}</span></button>`;
+  $('#tabs').innerHTML=btn('__ALL__',UI.all[LANG],PROJECTS.length)+types.map(t=>btn(t,t,PROJECTS.filter(p=>typeOf(p)===t).length)).join('');
 }
 function setFilter(f){FILTER=f;renderTabs();renderGrid()}
 function renderGrid(){
-  const list=PROJECTS.filter(p=>{const t=LANG==='th'?(p.Type_TH||p.Type_EN):(p.Type_EN||p.Type_TH);return FILTER==='__ALL__'||t===FILTER});
+  $('#workKicker').textContent=UI.workKicker[LANG];
+  $('#workTitle').textContent=UI.workTitle[LANG];
+  $('#workSub').textContent=UI.workSub[LANG];
+  const list=PROJECTS.filter(p=>FILTER==='__ALL__'||typeOf(p)===FILTER);
+  if(!list.length){$('#grid').innerHTML=`<p class="empty" style="grid-column:1/-1">${UI.noWork[LANG]}</p>`;return}
   $('#grid').innerHTML=list.map(p=>{
     const gi=PROJECTS.indexOf(p);
-    const name=LANG==='th'?(p.Name_TH||p.Name_EN):(p.Name_EN||p.Name_TH);
-    const desc=LANG==='th'?(p.Desc_TH||''):(p.Desc_EN||p.Desc_TH||'');
-    const type=LANG==='th'?(p.Type_TH||p.Type_EN):(p.Type_EN||p.Type_TH);
-    return `<article class="pcard reveal in" data-tilt>
-      <button class="editbtn admin-only" onclick="openProjForm(${gi})">✏️</button>
-      <div class="pimg" onclick="openLb('${esc(p.imgs[0]||'')}')">
-        ${p.imgs[0]?`<img src="${esc(p.imgs[0])}" loading="lazy" alt="">`:''}
-        ${p.imgs.length>1?`<span class="imgcount">📷 ${p.imgs.length}</span>`:''}
-      </div>
-      <div class="pbody">
-        <div class="ptype">${esc(type)}</div>
+    const name=pick(p,'Name_TH','Name_EN').trim();
+    if(p.local&&p.w.teaser)return `<article class="work teaser">${statusBadge(p.w.status,'on-shot')}
+      <div class="shot" style="position:relative"><img src="${esc(imgOf(p.w.imgs[0]))}" loading="lazy" alt=""><span class="soon" aria-hidden="true">${L('เร็ว ๆ นี้','Coming soon')}</span></div>
+      <div class="in"><div class="meta"><span class="chip">${esc(typeOf(p))}</span>${p.w.year?`<span class="n">${esc(p.w.year)}</span>`:''}</div>
+        <h3>${esc(name)}</h3><p class="soon-note">${L('อยู่ระหว่างดำเนินการ รายละเอียดจะเผยแพร่เมื่อพร้อม','In progress. Details will be shared when ready.')}</p></div></article>`;
+    const desc=pick(p,'Desc_TH','Desc_EN').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]️?/gu,'').replace(/\s+/g,' ').replace(/^\s*\d+\.\s*/,'').trim();
+    return `<article class="work">
+      ${p.local?'':`<button class="editbtn admin-only" onclick="openProjForm(${gi})">แก้ไข</button>`}
+      ${p.local?statusBadge(p.w.status,'on-shot'):''}
+      <button class="shot ${p.fits[0]==='contain'?'contain':''}" onclick="openProject(${gi})" aria-label="${esc(UI.detail[LANG]+': '+name)}">
+        ${p.imgs[0]?`<img src="${esc(p.local?imgOf(p.w.imgs[0]):p.imgs[0])}" loading="lazy" alt="">`:`<span class="noimg">${L('ยังไม่มีภาพ','No image')}</span>`}
+      </button>
+      <div class="in">
+        <div class="meta"><span class="chip">${esc(typeOf(p))}</span>${p.local&&p.w.year?`<span class="n">${esc(p.w.year)}</span>`:''}${p.imgs.length>1?`<span class="n">${p.imgs.length} ${L('ภาพ','images')}</span>`:''}</div>
         <h3>${esc(name)}</h3>
-        <p class="pteaser">${esc(desc).slice(0,190)}…</p>
-        <div class="pfoot">
-          <span class="mini detail" onclick="openProject(${gi})">${UI.detail[LANG]}</span>
-          ${p.Link?`<a class="mini live" href="${esc(p.Link)}" target="_blank" rel="noopener">${UI.live[LANG]}</a>`:''}
+        <p>${esc(desc)}</p>
+        <div class="acts">
+          <button class="link" onclick="openProject(${gi})">${UI.detail[LANG]}${ICON.arrow}</button>
+          ${p.Link?`<a class="link" href="${esc(p.Link)}" target="_blank" rel="noopener">${UI.live[LANG]}${ICON.ext}</a>`:''}
         </div>
       </div></article>`;}).join('');
-  bindTilt();
 }
 function renderContact(){
+  $('#contactKicker').textContent=UI.contactKicker[LANG];
   $('#contactHead').innerHTML=UI.contactHead[LANG];
-  const email=C('contactEmail',''),line=C('contactLine',''),phone=C('contactPhone','');
+  const email=C('contactEmail',''),line=C('contactLine',''),phone=PHONE_OVERRIDE||C('contactPhone','');
   $('#clinks').innerHTML=`
-    ${email?`<a class="clink" href="mailto:${esc(email)}"><span class="ico">✉️</span><span><small>Email</small>${esc(email)}</span></a>`:''}
-    ${line?`<a class="clink" href="#" onclick="copyLine(event,'${esc(line)}')"><span class="ico">💬</span><span><small>LINE ID (${LANG==='th'?'คลิกเพื่อคัดลอก':'click to copy'})</small>${esc(line)}</span></a>`:''}
-    ${phone?`<a class="clink" href="tel:${esc(phone.replace(/-/g,''))}"><span class="ico">📞</span><span><small>Phone</small>${esc(phone)}</span></a>`:''}`;
+    ${email?`<a class="clink" href="mailto:${esc(email)}"><small>Email</small><span>${esc(email)}</span></a>`:''}
+    ${line?`<button class="clink" onclick="copyLine(this,'${esc(line)}')"><small>LINE ID · <span class="cp">${UI.copy[LANG]}</span></small><span>${esc(line)}</span></button>`:''}
+    ${phone?`<a class="clink" href="tel:${esc(phone.replace(/\D/g,''))}"><small>${L('โทรศัพท์','Phone')}</small><span class="num">${esc(phone)}</span></a>`:''}`;
 }
 function renderAll(){
-  $('#expTitle').innerHTML=UI.expTitle[LANG];
-  $('#workTitle').innerHTML=UI.workTitle[LANG];
+  document.documentElement.lang=LANG;
   $('#langBtn').textContent=LANG==='th'?'EN':'TH';
-  renderHero();renderSkills();renderTimeline();renderTabs();renderGrid();renderContact();observe();
+  $('#langBtn').setAttribute('aria-label',LANG==='th'?'Switch to English':'เปลี่ยนเป็นภาษาไทย');
+  $('#navNow').textContent=L('งานปัจจุบัน','Now');$('#navExp').textContent=L('ประสบการณ์','Experience');
+  $('#navWork').textContent=L('ผลงาน','Work');$('#navSkills').textContent=L('ทักษะ','Skills');
+  renderHero();renderStats();renderNow();renderSkills();renderTimeline();renderTabs();renderGrid();renderContact();observe();
 }
 function toggleLang(){LANG=LANG==='th'?'en':'th';FILTER='__ALL__';renderAll()}
 
 /* ============ modal / gallery ============ */
 function openProject(i){
+  if(PROJECTS[i]&&PROJECTS[i].local&&PROJECTS[i].w.teaser)return;
   const p=PROJECTS[i];
-  const name=LANG==='th'?(p.Name_TH||p.Name_EN):(p.Name_EN||p.Name_TH);
-  const desc=LANG==='th'?(p.Desc_TH||''):(p.Desc_EN||p.Desc_TH||'');
-  const type=LANG==='th'?(p.Type_TH||p.Type_EN):(p.Type_EN||p.Type_TH);
+  if(p.local)return openCase(p.w);
   const gallery=p.imgs.length?`
-    <img class="gallery-main" id="gMain" src="${esc(p.imgs[0])}" onclick="openLb(this.src)">
-    ${p.imgs.length>1?`<div class="thumbs">${p.imgs.map((u,j)=>`<img src="${esc(u)}" class="${j===0?'on':''}" onclick="swapG(this)">`).join('')}</div>`:''}`:'';
+    <img class="gallery-main" id="gMain" src="${esc(p.imgs[0])}" alt="" onclick="openLb(this.src)">
+    ${p.imgs.length>1?`<div class="thumbs">${p.imgs.map((u,j)=>`<button class="${j===0?'on':''}" onclick="swapG(this)" aria-label="${L('ภาพที่','Image')} ${j+1}"><img src="${esc(u)}" alt=""></button>`).join('')}</div>`:''}`:'';
   $('#modalContent').innerHTML=`
-    <div class="ptype">${esc(type)}</div><h3>${esc(name)}</h3><br>
-    ${gallery}<div class="modal-body">${fmt(desc)}</div>
-    ${p.Link?`<a class="btn btn-p" style="margin-top:20px" href="${esc(p.Link)}" target="_blank">${UI.live[LANG]}</a>`:''}`;
+    <span class="chip">${esc(typeOf(p))}</span><h3 id="modalTitle">${esc(pick(p,'Name_TH','Name_EN'))}</h3>
+    ${gallery}<div class="modal-body">${fmt(pick(p,'Desc_TH','Desc_EN'))}</div>
+    ${p.Link?`<a class="btn btn-p" style="margin-top:24px" href="${esc(p.Link)}" target="_blank" rel="noopener">${UI.live[LANG]}${ICON.ext}</a>`:''}`;
   showModal();
 }
-function swapG(el){$('#gMain').src=el.src;document.querySelectorAll('.thumbs img').forEach(t=>t.classList.remove('on'));el.classList.add('on')}
-function showModal(){$('#modalOv').classList.add('show');document.body.style.overflow='hidden'}
-function closeModal(){$('#modalOv').classList.remove('show');document.body.style.overflow=''}
+const STATUS={live:{th:'ใช้งานจริง',en:'Live'},pilot:{th:'ต้นแบบ · รออนุมัติใช้จริง',en:'Prototype'},mockup:{th:'Mockup / ข้อเสนอ',en:'Mockup / proposal'},testing:{th:'ต้นแบบ · ทดสอบกับผู้ใช้',en:'Prototype · user testing'},wip:{th:'กำลังดำเนินการ',en:'In progress'}};
+const statusBadge=(s,cls)=>STATUS[s]?`<span class="st st-${s} ${cls||''}"><span class="sd" aria-hidden="true"></span>${STATUS[s][LANG]}</span>`:'';
+const T=o=>o?(o[LANG]||o.th||''):'';
+const list=a=>`<ul class="cs-list">${(a||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+function openCase(w){
+  const g=w.imgs.map((im,j)=>`<figure class="${im.fit==='contain'?'tall':''}"><button onclick="openLb('${esc(imgOf(im))}')" aria-label="${L('ขยายภาพ','Enlarge')}: ${esc(T(im))}"><img src="${esc(imgOf(im))}" alt="${esc(T(im))}" loading="lazy"></button><figcaption>${esc(T(im))}</figcaption></figure>`).join('');
+  const sec=(t,b)=>b?`<section class="cs-sec"><h4>${t}</h4>${b}</section>`:'';
+  $('#modalContent').innerHTML=`
+    <div class="cs-top"><span class="chip">${esc(T(w.type))}</span>${statusBadge(w.status)}${w.year?`<span class="n">${esc(w.year)}</span>`:''}</div>
+    <h3 id="modalTitle">${esc(T(w.name))}</h3>
+    <p class="cs-lead">${esc(T(w.tagline))}</p>
+    ${w.client?`<p class="cs-client">${L('ลูกค้า','Client')}: ${esc(T(w.client))}</p>`:''}
+    ${w.summary?`<div class="cs-tldr"><p>${T(w.summary)}</p>${w.glossary?`<dl class="cs-gloss">${w.glossary.map(g=>`<div><dt>${esc(T(g.t))}</dt><dd>${esc(T(g.d))}</dd></div>`).join('')}</dl>`:''}</div>`:''}
+    ${w.imgs[0]?`<button class="cs-hero ${w.imgs[0].fit==='contain'?'contain':''}" onclick="openLb('${esc(imgOf(w.imgs[0]))}')"><img src="${esc(imgOf(w.imgs[0]))}" alt="${esc(T(w.imgs[0]))}"></button>`:''}
+    ${w.numbers?`<div class="cs-nums">${w.numbers.map(n=>`<div><b class="num">${esc(n.v)}</b><span>${esc(n[LANG]||n.th)}</span></div>`).join('')}</div>`:''}
+    ${sec(L('ทำอะไรไปบ้าง','What I did'),w.steps&&`<ol class="cs-steps">${T(w.steps).map(x=>`<li><div><b>${esc(x.h)}</b><span>${esc(x.d)}</span></div></li>`).join('')}</ol>`)}
+    ${w.compare?sec(esc(T(w.compare.title)),`${w.compare.intro?`<p class="cs-cmp-intro">${esc(T(w.compare.intro))}</p>`:''}<div class="cs-cmp">${w.compare.rows.map(r=>{const mx=r.max||w.compare.max;const pct=v=>Math.round(v/mx*100);return `<div class="row"><div class="hd"><b>${esc(T(r.label))}<small>${esc(T(r.hint))}</small></b><span class="verdict">${esc(T(r.verdict))}</span></div>
+      <div class="bar"><span>${L('รอบ 1','Round 1')}</span><div class="track"><div class="fill" style="width:${pct(r.before)}%"></div></div><span class="v">${r.before}</span></div>
+      <div class="bar r2"><span>${L('รอบ 2','Round 2')}</span><div class="track"><div class="fill" style="width:${pct(r.after)}%"></div></div><span class="v">${r.after}</span></div></div>`}).join('')}</div>`):''}
+    ${sec(L('ตัวอย่างสิ่งที่เจอ','What I found'),w.findings&&`<ul class="cs-find">${w.findings.map(f=>`<li><span class="tag ${f.sev}">${esc(T(f.tag))}</span><div><p>${esc(T(f))}</p>${f.why?`<small>${esc(T(f.why))}</small>`:''}</div></li>`).join('')}</ul>`)}
+    <div class="cs-cols">
+      ${sec(L('ปัญหาเดิม','The problem'),w.problem&&list(T(w.problem)))}
+      ${sec(L('ช่วยอะไร','How it helps'),w.helps&&list(T(w.helps)))}
+    </div>
+    ${sec(L('ฟีเจอร์หลัก','Key features'),w.features&&list(T(w.features)))}
+    ${sec(L('เทคโนโลยี','Tech stack'),w.tech&&`<div class="skills">${w.tech.map(t=>`<span class="skill">${esc(t)}</span>`).join('')}</div>`)}
+    ${sec(L('บทบาทของฉัน','My role'),w.role&&list(T(w.role)))}
+    ${w.note?`<p class="cs-note">${esc(T(w.note))}</p>`:''}
+    ${sec(L('ภาพหน้าจอ','Screens')+` <span class="n">${w.imgs.length}</span>`,`<div class="cs-gal">${g}</div>`)}
+    ${w.link?`<a class="btn btn-p" style="margin-top:24px" href="${esc(w.link)}" target="_blank" rel="noopener">${UI.live[LANG]}${ICON.ext}</a>`:''}`;
+  showModal();
+}
+function swapG(el){$('#gMain').src=el.querySelector('img').src;document.querySelectorAll('.thumbs button').forEach(t=>t.classList.remove('on'));el.classList.add('on')}
+function showModal(){LAST_FOCUS=document.activeElement;$('#modalOv').classList.add('show');document.body.style.overflow='hidden';$('#modalBox').scrollTop=0;setTimeout(()=>$('#modalBox .close').focus(),30)}
+function closeModal(){$('#modalOv').classList.remove('show');document.body.style.overflow='';LAST_FOCUS&&LAST_FOCUS.focus&&LAST_FOCUS.focus()}
 function openLb(src){if(!src)return;$('#lbImg').src=src;$('#lightbox').classList.add('show')}
-function copyLine(e,id){e.preventDefault();navigator.clipboard&&navigator.clipboard.writeText(id);
-  const el=e.currentTarget.querySelector('small');const o=el.textContent;el.textContent='คัดลอกแล้ว ✓';setTimeout(()=>el.textContent=o,1500)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#lightbox').classList.contains('show'))$('#lightbox').classList.remove('show');else if($('#modalOv').classList.contains('show'))closeModal()}});
+function copyLine(el,id){navigator.clipboard&&navigator.clipboard.writeText(id);
+  const s=el.querySelector('.cp');s.textContent=UI.copied[LANG];setTimeout(()=>s.textContent=UI.copy[LANG],1500)}
 
 /* ============ ADMIN (ผ่าน API) ============ */
 function adminEntry(){
   if(PIN){openAdminMenu();return}
   $('#modalContent').innerHTML=`
-    <h3>🔐 Admin Login</h3><br>
-    <div class="form-field"><label>PIN</label>
-      <div class="pinrow"><input type="password" id="pinInput" placeholder="ใส่ PIN">
+    <h3 id="modalTitle">เข้าสู่โหมดผู้ดูแล</h3>
+    <div class="form-field"><label for="pinInput">PIN</label>
+      <div class="pinrow"><input type="password" id="pinInput" autocomplete="current-password">
       <button class="btn btn-p" onclick="doLogin()">เข้าสู่ระบบ</button></div></div>`;
   showModal();
   setTimeout(()=>{const el=$('#pinInput');el&&el.focus();
@@ -482,45 +895,48 @@ async function doLogin(){
   try{
     const ok=await apiPost('verify',{pin:pin});
     $('#modalBox').classList.remove('saving');
-    if(ok){PIN=pin;document.body.classList.add('admin');$('#lockBtn').textContent='🔓';closeModal()}
+    if(ok){PIN=pin;document.body.classList.add('admin');$('#lockBtn').setAttribute('aria-label','เมนูผู้ดูแล (เข้าสู่ระบบแล้ว)');closeModal()}
     else alert('PIN ไม่ถูกต้อง');
   }catch(e){$('#modalBox').classList.remove('saving');alert(e.message)}
 }
 function openAdminMenu(){
   $('#modalContent').innerHTML=`
-    <h3>🔓 Admin Menu</h3><br>
+    <h3 id="modalTitle">เมนูผู้ดูแล</h3>
     <div class="admin-list">
-      <div class="item"><span>แก้ไขเนื้อหาหลัก (Hero / Contact / Skills)</span><button class="btn btn-g" onclick="openContentEditor()">เปิด</button></div>
-      <div class="item"><span>เพิ่มผลงานใหม่</span><button class="btn btn-g" onclick="openProjForm(null)">เปิด</button></div>
-      <div class="item"><span>เพิ่มประสบการณ์ใหม่</span><button class="btn btn-g" onclick="openExpForm(null)">เปิด</button></div>
-      <div class="item"><span>เปลี่ยน PIN</span><button class="btn btn-g" onclick="openPinForm()">เปิด</button></div>
-      <div class="item"><span>ออกจากโหมดแอดมิน</span><button class="btn btn-g" onclick="adminLogout()">ออก</button></div>
+      <div class="item"><span>แก้ไขงานปัจจุบัน (nowFocus)</span><button class="btn btn-g btn-sm" onclick="openContentForm('nowFocus',!CONTENT.nowFocus)">เปิด</button></div>
+      <div class="item"><span>แก้ไขเนื้อหาหลัก (Hero / Contact / Skills / Stats)</span><button class="btn btn-g btn-sm" onclick="openContentEditor()">เปิด</button></div>
+      <div class="item"><span>เพิ่มผลงานใหม่</span><button class="btn btn-g btn-sm" onclick="openProjForm(null)">เปิด</button></div>
+      <div class="item"><span>เพิ่มประสบการณ์ใหม่</span><button class="btn btn-g btn-sm" onclick="openExpForm(null)">เปิด</button></div>
+      <div class="item"><span>เปลี่ยน PIN</span><button class="btn btn-g btn-sm" onclick="openPinForm()">เปิด</button></div>
+      <div class="item"><span>ออกจากโหมดผู้ดูแล</span><button class="btn btn-g btn-sm" onclick="adminLogout()">ออก</button></div>
     </div>
-    <p style="color:var(--dim);font-size:.75rem;margin-top:14px">💡 ปุ่ม ✏️ จะปรากฏบนการ์ดผลงานและประสบการณ์ทุกใบ กดเพื่อแก้ไขได้เลย</p>`;
+    <p class="hint">ปุ่ม "แก้ไข" สีเขียวจะปรากฏบนผลงานและประสบการณ์ทุกรายการ กดเพื่อแก้ได้ทันที<br>หมายเหตุ: เบอร์โทรตั้งตายตัวไว้ในไฟล์ index.html (PHONE_OVERRIDE) การแก้ contactPhone ใน Sheet จะไม่มีผลจนกว่าจะลบค่านั้น</p>`;
   showModal();
 }
-function adminLogout(){PIN=null;document.body.classList.remove('admin');$('#lockBtn').textContent='🔒';closeModal()}
+function adminLogout(){PIN=null;document.body.classList.remove('admin');$('#lockBtn').setAttribute('aria-label','โหมดผู้ดูแล');closeModal()}
 
+let FID=0;
 function field(label,key,val,type){
+  const id='f'+(++FID);
   return type==='textarea'
-   ?`<div class="form-field"><label>${label}</label><textarea data-k="${key}">${esc(val)}</textarea></div>`
-   :`<div class="form-field"><label>${label}</label><input data-k="${key}" value="${esc(val)}"></div>`;
+   ?`<div class="form-field"><label for="${id}">${label}</label><textarea id="${id}" data-k="${key}">${esc(val)}</textarea></div>`
+   :`<div class="form-field"><label for="${id}">${label}</label><input id="${id}" data-k="${key}" value="${esc(val)}"></div>`;
 }
-function collect(){const o={};document.querySelectorAll('[data-k]').forEach(el=>o[el.dataset.k]=el.value);return o}
+function collect(){const o={};document.querySelectorAll('#modalContent [data-k]').forEach(el=>o[el.dataset.k]=el.value);return o}
 async function save(sheetKey,row,obj){
   $('#modalBox').classList.add('saving');
   try{
     if(row)await apiPost('saveRow',{pin:PIN,sheetKey:sheetKey,row:row,obj:obj});
     else await apiPost('addRow',{pin:PIN,sheetKey:sheetKey,obj:obj});
     localStorage.removeItem('portfolioData');
-    alert('บันทึกสำเร็จ ✓ กำลังรีเฟรช...');location.reload();
+    alert('บันทึกสำเร็จ กำลังรีเฟรช...');location.reload();
   }catch(e){$('#modalBox').classList.remove('saving');alert('ผิดพลาด: '+e.message)}
 }
 
 function openProjForm(i){
   const p=i===null?{}:PROJECTS[i];
   $('#modalContent').innerHTML=`
-    <h3>${i===null?'＋ เพิ่มผลงานใหม่':'✏️ แก้ไขผลงาน'}</h3><br>
+    <h3 id="modalTitle">${i===null?'เพิ่มผลงานใหม่':'แก้ไขผลงาน'}</h3>
     ${field('ประเภท (TH) เช่น Web App','Type_TH',p.Type_TH||'')}
     ${field('ประเภท (EN)','Type_EN',p.Type_EN||'')}
     ${field('ชื่อผลงาน (TH)','Name_TH',p.Name_TH||'')}
@@ -528,9 +944,9 @@ function openProjForm(i){
     ${field('รายละเอียด (TH)','Desc_TH',p.Desc_TH||'','textarea')}
     ${field('รายละเอียด (EN)','Desc_EN',p.Desc_EN||'','textarea')}
     ${field('ลิงก์เว็บจริง (ถ้ามี)','Link',p.Link||'')}
-    ${field('ลิงก์รูปภาพ (หลายรูปได้ — คั่นด้วย เว้นวรรค หรือขึ้นบรรทัดใหม่)','ImageURLs',p.ImageURLs||'','textarea')}
+    ${field('ลิงก์รูปภาพ (หลายรูปได้ — คั่นด้วยเว้นวรรคหรือขึ้นบรรทัดใหม่)','ImageURLs',p.ImageURLs||'','textarea')}
     <div class="form-actions">
-      <button class="btn btn-p" onclick="save('projects',${i===null?'null':p._row},collect())">💾 บันทึก</button>
+      <button class="btn btn-p" onclick="save('projects',${i===null?'null':p._row},collect())">บันทึก</button>
       <button class="btn btn-g" onclick="closeModal()">ยกเลิก</button>
     </div>`;
   showModal();
@@ -538,14 +954,14 @@ function openProjForm(i){
 function openExpForm(i){
   const e=i===null?{}:EXPERIENCE[i];
   $('#modalContent').innerHTML=`
-    <h3>${i===null?'＋ เพิ่มประสบการณ์':'✏️ แก้ไขประสบการณ์'}</h3><br>
-    ${field('ช่วงเวลา เช่น OCT 2025 - NOW','Year',e.Year||'')}
+    <h3 id="modalTitle">${i===null?'เพิ่มประสบการณ์':'แก้ไขประสบการณ์'}</h3>
+    ${field('ช่วงเวลา เช่น OCT 2025 - NOW (ใส่ NOW เพื่อให้ขึ้นเป็นงานปัจจุบัน)','Year',e.Year||'')}
     ${field('ชื่อบริษัท','Company',e.Company||'')}
     ${field('ตำแหน่ง','Role',e.Role||'')}
-    ${field('รายละเอียด (TH)','Desc_TH',e.Desc_TH||'','textarea')}
+    ${field('รายละเอียด (TH) — ขึ้นแต่ละข้อด้วย "- หัวข้อ: เนื้อหา"','Desc_TH',e.Desc_TH||'','textarea')}
     ${field('รายละเอียด (EN)','Desc_EN',e.Desc_EN||'','textarea')}
     <div class="form-actions">
-      <button class="btn btn-p" onclick="save('experience',${i===null?'null':e._row},collect())">💾 บันทึก</button>
+      <button class="btn btn-p" onclick="save('experience',${i===null?'null':e._row},collect())">บันทึก</button>
       <button class="btn btn-g" onclick="closeModal()">ยกเลิก</button>
     </div>`;
   showModal();
@@ -553,26 +969,29 @@ function openExpForm(i){
 function openContentEditor(){
   const keys=Object.keys(CONTENT);
   $('#modalContent').innerHTML=`
-    <h3>✏️ แก้ไขเนื้อหาหลัก</h3>
-    <p style="color:var(--dim);font-size:.78rem;margin:8px 0 18px">เลือกหัวข้อที่ต้องการแก้ — เช่น heroDesc (คำแนะนำตัว), skills (ป้ายทักษะ คั่นด้วยจุลภาค), stats (ตัวเลข เช่น 3+|Years,24h|SLA)</p>
+    <h3 id="modalTitle">แก้ไขเนื้อหาหลัก</h3>
+    <p class="hint" style="margin:0 0 16px">เช่น heroDesc (คำแนะนำตัว), skills (คั่นด้วยจุลภาค), stats (ตัวเลข|หน่วย|คำอธิบาย คั่นแต่ละรายการด้วย ; ), nowFocus (งานปัจจุบัน บรรทัดละรายการ: หัวข้อ|รายละเอียด|สถานะ)</p>
     <div class="admin-list">
-      ${keys.map(k=>`<div class="item"><span>${esc(k)}</span><button class="btn btn-g" onclick="openContentForm('${esc(k)}')">แก้</button></div>`).join('')}
+      ${keys.map(k=>`<div class="item"><code>${esc(k)}</code><button class="btn btn-g btn-sm" onclick="openContentForm('${esc(k)}')">แก้</button></div>`).join('')}
     </div><br>
-    ${field('เพิ่ม Key ใหม่ (เช่น skills, stats, heroTag)','__newkey','')}
-    <button class="btn btn-g" onclick="openContentForm(document.querySelector('[data-k=__newkey]').value,true)">＋ เพิ่ม</button>`;
+    ${field('เพิ่ม Key ใหม่ (เช่น stats, nowFocus, heroTag)','__newkey','')}
+    <button class="btn btn-g" onclick="openContentForm(document.querySelector('[data-k=__newkey]').value,true)">+ เพิ่ม</button>`;
   showModal();
 }
 function openContentForm(key,isNew){
   if(!key)return alert('ใส่ชื่อ Key ก่อน');
+  if(CONTENT[key])isNew=false;
   const c=CONTENT[key]||{th:'',en:''};
+  const tip=key==='nowFocus'?'<p class="hint" style="margin:0 0 16px">บรรทัดละ 1 งาน รูปแบบ: หัวข้อ|รายละเอียด|สถานะ เช่น<br><code>ระบบจัดการ PC Mer|แอปเก็บประวัติพนักงานย้อนหลัง ประเมิน KPI การสรรหา|กำลังพัฒนา</code><br>ถ้าเว้นว่าง หน้าเว็บจะดึงหัวข้อจากรายละเอียดตำแหน่งปัจจุบันมาแสดงแทน</p>':'';
   $('#modalContent').innerHTML=`
-    <h3>✏️ ${esc(key)}</h3><br>
+    <h3 id="modalTitle"><code>${esc(key)}</code></h3>${tip}
     ${field('ภาษาไทย (TH)','TH',c.th,'textarea')}
     ${field('English (EN)','EN',c.en,'textarea')}
     <div class="form-actions">
-      <button class="btn btn-p" onclick="saveContent('${esc(key)}',${isNew?'true':'false'})">💾 บันทึก</button>
-      <button class="btn btn-g" onclick="openContentEditor()">← กลับ</button>
+      <button class="btn btn-p" onclick="saveContent('${esc(key)}',${isNew?'true':'false'})">บันทึก</button>
+      <button class="btn btn-g" onclick="openContentEditor()">กลับ</button>
     </div>`;
+  if(!$('#modalOv').classList.contains('show'))showModal();
 }
 function saveContent(key,isNew){
   const o=collect();
@@ -581,43 +1000,25 @@ function saveContent(key,isNew){
 }
 function openPinForm(){
   $('#modalContent').innerHTML=`
-    <h3>🔑 เปลี่ยน PIN</h3><br>
+    <h3 id="modalTitle">เปลี่ยน PIN</h3>
     ${field('PIN ใหม่ (อย่างน้อย 4 ตัว)','__np','')}
     <div class="form-actions">
-      <button class="btn btn-p" onclick="doSetPin()">💾 บันทึก</button>
+      <button class="btn btn-p" onclick="doSetPin()">บันทึก</button>
       <button class="btn btn-g" onclick="closeModal()">ยกเลิก</button>
     </div>`;
 }
 async function doSetPin(){
   const np=document.querySelector('[data-k=__np]').value;
-  try{await apiPost('setPin',{pin:PIN,newPin:np});PIN=np;alert('เปลี่ยน PIN สำเร็จ ✓');closeModal()}
+  try{await apiPost('setPin',{pin:PIN,newPin:np});PIN=np;alert('เปลี่ยน PIN สำเร็จ');closeModal()}
   catch(e){alert(e.message)}
 }
 
 /* ============ effects ============ */
-let typeTimer=null;
-function startTyping(text){
-  clearTimeout(typeTimer);let i=0;
-  (function t(){if(i<=text.length){$('#typing').textContent=text.slice(0,i++);typeTimer=setTimeout(t,60)}})();
-}
-let countersDone=false;
-function runCounters(){if(countersDone)return;countersDone=true;
-  document.querySelectorAll('[data-count]').forEach(el=>{
-    const end=+el.dataset.count;let cur=0;const step=Math.max(1,Math.round(end/40));
-    const t=setInterval(()=>{cur+=step;if(cur>=end){cur=end;clearInterval(t)}el.textContent=cur},30);});
-}
 let io;
 function observe(){
   io&&io.disconnect();
-  io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in')}),{threshold:.12});
+  io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in')}),{threshold:.08});
   document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
-}
-function bindTilt(){
-  document.querySelectorAll('[data-tilt]').forEach(c=>{
-    c.onmousemove=e=>{const r=c.getBoundingClientRect();
-      const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
-      c.style.transform=`perspective(900px) rotateY(${x*7}deg) rotateX(${-y*7}deg) translateY(-4px)`;};
-    c.onmouseleave=()=>c.style.transform='';});
 }
 boot();
 </script>
