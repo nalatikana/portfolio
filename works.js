@@ -7,6 +7,94 @@
    ===================================================================== */
 window.LOCAL_WORKS = [
 {
+  id:'creator-playbook',
+  status:'live',
+  year:'2026',
+  type:{th:'Interactive E-book',en:'Interactive E-book'},
+  name:{th:'Creator Commerce Playbook — คู่มือวางแผนคอนเทนต์และการขายสำหรับ Creator / Affiliate',en:'Creator Commerce Playbook — Content Planning & Sales Enablement Guide for Creators and Affiliates'},
+  tagline:{
+    th:'Interactive E-book ที่รวมความรู้ตั้งแต่วิเคราะห์ตัวตน วางแพลนโพสต์ สรุปสินค้า คิด Hook เขียน Script จนถึงเตรียมกรอบไลฟ์ ไว้ในระบบเดียว',
+    en:'A mobile-first interactive e-book that brings creator positioning, content planning, product analysis, hooks, scripts and live-selling prep into one system.'
+  },
+  summary:{
+    th:'<b>สรุปสั้น ๆ:</b> อ่านได้ 2 แบบ คือโหมดหนังสือ (ทีละบท มีปุ่มก่อนหน้า/ถัดไป) และโหมดเว็บไซต์ (เลื่อนอ่านยาว) มีสารบัญกดได้ รองรับมือถือ และมี Prompt พร้อมคัดลอกไปใช้งานจริง',
+    en:'<b>In short:</b> two reading modes, book mode (one chapter at a time with previous/next) and website mode (one long scroll), with clickable chapters, mobile layouts and copy-ready AI prompts.'
+  },
+  steps:{
+    th:[
+      {h:'วิเคราะห์ตัวตน',d:'หา Core Identity และ Positioning ของ Creator'},
+      {h:'วางแพลนโพสต์',d:'แผน 7 วันจาก 5 Pillars ตัวตน ความรู้ รีวิว พิสูจน์ ขาย'},
+      {h:'สรุปสินค้า',d:'USP, Pain Point, กลุ่มลูกค้า และ Key Message'},
+      {h:'Hook และ Script',d:'Hook 3 วินาทีแรก และสคริปต์ TikTok พร้อมลำดับภาพ'},
+      {h:'กรอบไลฟ์',d:'โครงไลฟ์ 30 นาที ตั้งแต่เปิด เล่า Pain point ถึงปิดการขาย'}
+    ],
+    en:[
+      {h:'Creator positioning',d:'Find the core identity and positioning'},
+      {h:'Content plan',d:'A 7-day plan from five pillars: identity, knowledge, review, proof, sell'},
+      {h:'Product summary',d:'USP, pain points, audience and key message'},
+      {h:'Hooks and scripts',d:'The first three seconds and a TikTok script with shot order'},
+      {h:'Live-selling frame',d:'A 30-minute live structure from opening and pain points to the close'}
+    ]
+  },
+  features:{
+    th:['สลับโหมดหนังสือและโหมดเว็บไซต์ได้','สารบัญแบบกดได้ และแถบบอกบทที่กำลังอ่าน','Prompt พร้อมคัดลอก แยกตามบท ทั้งวิเคราะห์ตัวตน แพลนโพสต์ สรุปสินค้า Hook Script กรอบไลฟ์ และ Infographic','ออกแบบให้อ่านบนมือถือเป็นหลัก'],
+    en:['Switch between book mode and website mode','Clickable contents and a current-chapter bar','Copy-ready prompts per chapter: positioning, post plan, product summary, hooks, scripts, live frame and infographic','Mobile-first layout']
+  },
+  link:'https://thegoodmillionmall.github.io/EBOOK/',
+  imgs:[
+    {src:'works/creator-playbook/01-cover.jpg',th:'หน้าปก พร้อมปุ่มสลับโหมดหนังสือ / เว็บไซต์',en:'Cover with book / website mode switch'},
+    {src:'works/creator-playbook/02-book-mode.jpg',th:'โหมดหนังสือ: บทวางแพลนโพสต์ พร้อมสารบัญด้านซ้ายและปุ่มก่อนหน้า/ถัดไป',en:'Book mode: content-plan chapter with contents and previous/next'},
+    {src:'works/creator-playbook/03-prompts.jpg',th:'Prompt พร้อมคัดลอก แยกตามบท',en:'Copy-ready prompts by chapter'},
+    {src:'works/creator-playbook/04-mobile-cover.jpg',fit:'contain',th:'หน้าปกบนมือถือ',en:'Cover on mobile'},
+    {src:'works/creator-playbook/05-mobile-chapter.jpg',fit:'contain',th:'อ่านทีละบทบนมือถือ',en:'Reading a chapter on mobile'}
+  ]
+},
+{
+  id:'daily-fortune',
+  status:'pilot',
+  year:'2026',
+  type:{th:'Interactive Web App',en:'Interactive Web App'},
+  name:{th:'Daily Fortune — เว็บแอปแคมเปญการ์ดประจำวัน',en:'Daily Fortune — Interactive Campaign Web App'},
+  tagline:{
+    th:'ต้นแบบเว็บแอปแคมเปญร้านเครื่องดื่ม หลังซื้อสินค้า ลูกค้ากรอกเลขใบเสร็จ ถ่ายรูปคู่กับแก้ว แล้วเปิดการ์ดด้วยท่าทางมือผ่านกล้องหรือแตะหน้าจอ',
+    en:'A web app prototype for a beverage retail campaign: after a purchase, customers enter a receipt number, take a photo with their drink, and reveal a card with hand gestures or touch.'
+  },
+  summary:{
+    th:'<b>ได้อะไร:</b> ลูกค้าได้การ์ดข้อความให้กำลังใจพร้อมรูปของตัวเอง เก็บหรือแชร์ได้ และมีโอกาสได้รางวัลตามแคมเปญ ส่วนทีมแคมเปญแก้ข้อความ รางวัล และภาพการ์ดเองได้จากหน้าตั้งค่า',
+    en:'<b>Outcome:</b> customers get an encouraging card with their own photo to keep or share, with a chance of a campaign reward; the campaign team updates messages, rewards and card artwork from a settings page.'
+  },
+  steps:{
+    th:[
+      {h:'กรอกเลขใบเสร็จ',d:'ใช้เลข order จากการซื้อเพื่อเข้าเล่น'},
+      {h:'ถ่ายรูปคู่แก้ว',d:'เลือกได้ว่าจะถ่ายรูปหรือไม่ รูปจะไปอยู่บนหน้าการ์ด'},
+      {h:'เลือกการ์ดด้วยมือ',d:'ยกมือหน้ากล้อง โบกเลือก แล้วบีบนิ้วโป้งกับนิ้วชี้เพื่อหยิบ หรือแตะบนจอแทน'},
+      {h:'เปิดโชค',d:'การ์ดพลิกพร้อมแอนิเมชัน แสดงข้อความประจำวัน หรือรางวัลพิเศษ'},
+      {h:'เก็บและแชร์',d:'ดาวน์โหลด แชร์ด้วย QR หรือพิมพ์เป็น Photo Receipt'}
+    ],
+    en:[
+      {h:'Enter receipt number',d:'Use the order number from the purchase to start'},
+      {h:'Photo with the drink',d:'Optional; the photo goes on the card face'},
+      {h:'Pick a card by hand',d:'Wave in front of the camera and pinch thumb and index finger to grab, or tap instead'},
+      {h:'Reveal',d:'The card flips with an animation, showing the daily message or a special reward'},
+      {h:'Keep and share',d:'Download, share by QR, or print as a photo receipt'}
+    ]
+  },
+  features:{
+    th:['ติดตามมือด้วย MediaPipe Hands ผ่านเว็บแคม ไม่ต้องติดตั้งแอป','แอนิเมชันวงการ์ดและการพลิกเปิดด้วย GSAP','ใช้ได้ทั้งมือถือและเดสก์ท็อป สลับเป็นการแตะได้','หน้าตั้งค่าสำหรับแก้ข้อความ รางวัล และภาพหน้า–หลังการ์ด','ดาวน์โหลด แชร์ด้วย QR และพิมพ์การ์ดได้'],
+    en:['MediaPipe Hands tracking through the webcam, no app install','Card ring and flip animations with GSAP','Works on mobile and desktop, with a touch fallback','Settings page for messages, rewards and card front/back artwork','Download, QR share and print']
+  },
+  tech:['MediaPipe Hands','GSAP','html2canvas','QR code','Supabase','GitHub Pages'],
+  link:'https://nalatikana.github.io/Nomu/',
+  imgs:[
+    {src:'works/daily-fortune/01-deck.jpg',th:'วงการ์ดให้เลือก หลังกรอกเลขใบเสร็จ',en:'The card ring after entering a receipt number'},
+    {src:'works/daily-fortune/02-reveal.jpg',th:'การ์ดที่เปิดแล้ว พร้อมปุ่ม Download, Share, Print',en:'A revealed card with download, share and print'},
+    {src:'works/daily-fortune/03-gate.jpg',th:'หน้าแรก: กรอกเลขใบเสร็จเพื่อเข้าเล่น',en:'Start: enter a receipt number to play'},
+    {src:'works/daily-fortune/04-mobile-deck.jpg',fit:'contain',th:'วงการ์ดบนมือถือ',en:'Card ring on mobile'},
+    {src:'works/daily-fortune/05-mobile-gate.jpg',fit:'contain',th:'หน้าแรกบนมือถือ',en:'Start screen on mobile'},
+    {src:'works/daily-fortune/06-admin.jpg',th:'หน้าตั้งค่า: แก้ข้อความบนการ์ดทีละอัน',en:'Settings: edit card messages one by one'}
+  ]
+},
+{
   id:'scd-transport',
   status:'live',
   year:'2026',
